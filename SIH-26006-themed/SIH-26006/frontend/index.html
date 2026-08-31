@@ -1,3 +1,5 @@
+
+```html
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 
@@ -22,7 +24,8 @@
         rel="stylesheet">
 
     <!-- Leaflet -->
-    <link rel="stylesheet"
+    <link
+        rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
     <!-- =========================================================
@@ -121,8 +124,24 @@
             opacity: .9;
         }
 
-        @media (max-width: 700px) {
+        /*
+         * Logout button should look like the existing
+         * Sign In button.
+         */
 
+        #logoutNav {
+            border-color: rgba(255, 255, 255, 0.12);
+            background: transparent;
+            color: var(--steel, #d7e7e8);
+        }
+
+        #logoutNav:hover {
+            color: var(--signal, #3ce0d0);
+            background: rgba(60, 224, 208, 0.06);
+            border-color: rgba(60, 224, 208, 0.15);
+        }
+
+        @media (max-width: 700px) {
             .vx-nav {
                 gap: 4px;
             }
@@ -142,7 +161,8 @@
          PAGE TRANSITION
          ========================================================= -->
 
-    <div id="vxtEntryOverlay"
+    <div
+        id="vxtEntryOverlay"
         class="vxt-blue-surface"
         aria-hidden="true">
     </div>
@@ -151,7 +171,6 @@
         (function () {
             try {
                 if (sessionStorage.getItem("vxt_incoming")) {
-
                     sessionStorage.removeItem("vxt_incoming");
 
                     var overlay =
@@ -161,7 +180,7 @@
                         overlay.className += " vxt-show";
                     }
                 }
-            } catch (e) { }
+            } catch (e) {}
         })();
     </script>
 
@@ -170,7 +189,8 @@
          SHARED SVG DEFINITIONS
          ========================================================= -->
 
-    <svg width="0"
+    <svg
+        width="0"
         height="0"
         style="position:absolute"
         aria-hidden="true">
@@ -183,13 +203,16 @@
                 cy="32%"
                 r="75%">
 
-                <stop offset="0%"
+                <stop
+                    offset="0%"
                     stop-color="#0F5C60" />
 
-                <stop offset="55%"
+                <stop
+                    offset="55%"
                     stop-color="#0A3339" />
 
-                <stop offset="100%"
+                <stop
+                    offset="100%"
                     stop-color="#041619" />
 
             </radialGradient>
@@ -197,7 +220,8 @@
 
             <!-- GLOBE -->
 
-            <symbol id="vx-globe-mark"
+            <symbol
+                id="vx-globe-mark"
                 viewBox="0 0 100 100">
 
                 <circle
@@ -222,7 +246,6 @@
                     rx="18"
                     ry="46">
                 </ellipse>
-
 
                 <g class="vx-globe-spin-group">
 
@@ -338,7 +361,8 @@
 
             <!-- SHIP -->
 
-            <symbol id="vx-ship-mark"
+            <symbol
+                id="vx-ship-mark"
                 viewBox="0 0 120 64">
 
                 <path
@@ -406,7 +430,8 @@
          BACKGROUND
          ========================================================= -->
 
-    <div class="site-bg"
+    <div
+        class="site-bg"
         aria-hidden="true">
 
         <div class="site-bg-gradient"></div>
@@ -422,10 +447,12 @@
          SEA WAVES
          ========================================================= -->
 
-    <div class="sea-waves"
+    <div
+        class="sea-waves"
         aria-hidden="true">
 
-        <svg class="wave-1"
+        <svg
+            class="wave-1"
             viewBox="0 0 4800 220"
             preserveAspectRatio="none"
             xmlns="http://www.w3.org/2000/svg">
@@ -437,7 +464,8 @@
         </svg>
 
 
-        <svg class="wave-2"
+        <svg
+            class="wave-2"
             viewBox="0 0 4800 220"
             preserveAspectRatio="none"
             xmlns="http://www.w3.org/2000/svg">
@@ -449,7 +477,8 @@
         </svg>
 
 
-        <svg class="wave-3"
+        <svg
+            class="wave-3"
             viewBox="0 0 4800 220"
             preserveAspectRatio="none"
             xmlns="http://www.w3.org/2000/svg">
@@ -480,25 +509,41 @@
 
             <nav class="vx-nav">
 
-                <a href="./index.html"
+                <a
+                    href="./index.html"
                     class="vx-nav-link">
                     Home
                 </a>
 
-                <a href="./forecast.html"
+                <a
+                    href="./forecast.html"
                     class="vx-nav-link vx-forecast-link">
                     Forecast
                 </a>
 
-                <a href="./signin.html"
+                <!-- Shown when user is NOT logged in -->
+                <a
+                    href="./signin.html"
+                    id="signinNav"
                     class="vx-nav-link vx-signin-link">
                     Sign In
                 </a>
 
-                <a href="./signup.html"
+                <a
+                    href="./signup.html"
+                    id="signupNav"
                     class="vx-nav-link vx-signup-link">
                     Sign Up
                 </a>
+
+                <!-- Shown when user IS logged in -->
+                <button
+                    type="button"
+                    id="logoutNav"
+                    class="vx-nav-link vx-signin-link"
+                    style="display:none; cursor:pointer;">
+                    Logout
+                </button>
 
             </nav>
 
@@ -513,7 +558,8 @@
 
     <main>
 
-        <div id="page-home"
+        <div
+            id="page-home"
             class="page-view">
 
 
@@ -548,7 +594,8 @@
 
                         <div class="hero-cta">
 
-                            <a href="forecast.html"
+                            <a
+                                href="forecast.html"
                                 class="btn btn-ghost">
                                 See live forecasts
                             </a>
@@ -579,7 +626,8 @@
                         </div>
 
 
-                        <svg class="route-svg"
+                        <svg
+                            class="route-svg"
                             viewBox="0 0 500 220">
 
                             <path
@@ -729,7 +777,8 @@
 
                         <!-- IRON ORE -->
 
-                        <div class="cargo-card"
+                        <div
+                            class="cargo-card"
                             data-tilt
                             tabindex="0"
                             role="button">
@@ -776,7 +825,8 @@
 
                         <!-- COAL -->
 
-                        <div class="cargo-card"
+                        <div
+                            class="cargo-card"
                             data-tilt
                             tabindex="0"
                             role="button">
@@ -823,7 +873,8 @@
 
                         <!-- BAUXITE -->
 
-                        <div class="cargo-card"
+                        <div
+                            class="cargo-card"
                             data-tilt
                             tabindex="0"
                             role="button">
@@ -870,7 +921,8 @@
 
                         <!-- GRAINS -->
 
-                        <div class="cargo-card"
+                        <div
+                            class="cargo-card"
                             data-tilt
                             tabindex="0"
                             role="button">
@@ -1102,7 +1154,7 @@
 
                 }
 
-            } catch (e) { }
+            } catch (e) {}
 
         })();
     </script>
@@ -1118,6 +1170,7 @@
 
     <script src="assets/js/13-reveal-scroll.js"></script>
 
+    <!-- Router -->
     <script src="assets/js/16-router.js"></script>
 
     <script src="assets/js/23-port-map-weather.js"></script>
@@ -1150,7 +1203,7 @@
                                     "1"
                                 );
 
-                            } catch (e) { }
+                            } catch (e) {}
 
                         }
                     );
@@ -1161,6 +1214,101 @@
         );
     </script>
 
+
+    <!-- =========================================================
+         AUTH NAVIGATION
+         ========================================================= -->
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const signinNav =
+                document.getElementById("signinNav");
+
+            const signupNav =
+                document.getElementById("signupNav");
+
+            const logoutNav =
+                document.getElementById("logoutNav");
+
+
+            function updateAuthNavigation() {
+
+                const loggedIn =
+                    localStorage.getItem(
+                        "voyagex_logged_in"
+                    ) === "true";
+
+
+                if (loggedIn) {
+
+                    if (signinNav) {
+                        signinNav.style.display = "none";
+                    }
+
+                    if (signupNav) {
+                        signupNav.style.display = "none";
+                    }
+
+                    if (logoutNav) {
+                        logoutNav.style.display = "inline-flex";
+                    }
+
+                } else {
+
+                    if (signinNav) {
+                        signinNav.style.display = "inline-flex";
+                    }
+
+                    if (signupNav) {
+                        signupNav.style.display = "inline-flex";
+                    }
+
+                    if (logoutNav) {
+                        logoutNav.style.display = "none";
+                    }
+                }
+            }
+
+
+            /* =====================================================
+               LOGOUT
+               ===================================================== */
+
+            if (logoutNav) {
+
+                logoutNav.addEventListener(
+                    "click",
+                    function () {
+
+                        localStorage.removeItem(
+                            "voyagex_logged_in"
+                        );
+
+                        localStorage.removeItem(
+                            "voyagex_user"
+                        );
+
+
+                        sessionStorage.setItem(
+                            "voyagex_toast",
+                            "You have been logged out."
+                        );
+
+
+                        window.location.href =
+                            "./index.html";
+                    }
+                );
+            }
+
+
+            updateAuthNavigation();
+
+        });
+    </script>
+
 </body>
 
 </html>
+```

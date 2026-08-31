@@ -1,3 +1,4 @@
+
 "use strict";
 
 /*
@@ -12,9 +13,14 @@
  *
  * Authentication is handled by FastAPI + Supabase.
  *
- * No frontend tokens.
- * No Bearer headers.
- * No protected routes.
+ * Frontend does NOT store:
+ * - access tokens
+ * - refresh tokens
+ * - JWTs
+ * - Bearer tokens
+ *
+ * The frontend only stores a simple login state and
+ * display information for the UI.
  * ============================================================
  */
 
@@ -221,6 +227,35 @@
 
 
     // ========================================================
+    // EXTRACT API ERROR
+    // ========================================================
+
+    function getErrorMessage(
+        data,
+        fallback
+    ) {
+
+        if (!data || !data.detail) {
+            return fallback;
+        }
+
+        if (Array.isArray(data.detail)) {
+
+            return data.detail
+                .map(function (item) {
+
+                    return item.msg ||
+                        "Invalid input.";
+
+                })
+                .join(" ");
+        }
+
+        return String(data.detail);
+    }
+
+
+    // ========================================================
     // SIGN UP
     // ========================================================
 
@@ -245,9 +280,9 @@
                     },
 
                     body: JSON.stringify({
-                        name,
-                        email,
-                        password
+                        name: name,
+                        email: email,
+                        password: password
                     })
                 }
             );
@@ -260,7 +295,9 @@
             );
 
             throw new Error(
-                "Unable to connect to the FastAPI server. Make sure FastAPI is running on http://127.0.0.1:8000."
+                "Unable to connect to the FastAPI server. " +
+                "Make sure FastAPI is running on " +
+                "http://127.0.0.1:8000."
             );
         }
 
@@ -281,30 +318,12 @@
 
         if (!response.ok) {
 
-            let message =
-                "Unable to create account.";
-
-            if (data.detail) {
-
-                if (Array.isArray(data.detail)) {
-
-                    message =
-                        data.detail
-                            .map(
-                                item =>
-                                    item.msg ||
-                                    "Invalid input."
-                            )
-                            .join(" ");
-
-                } else {
-
-                    message =
-                        data.detail;
-                }
-            }
-
-            throw new Error(message);
+            throw new Error(
+                getErrorMessage(
+                    data,
+                    "Unable to create account."
+                )
+            );
         }
 
 
@@ -336,8 +355,8 @@
                     },
 
                     body: JSON.stringify({
-                        email,
-                        password
+                        email: email,
+                        password: password
                     })
                 }
             );
@@ -350,7 +369,9 @@
             );
 
             throw new Error(
-                "Unable to connect to the FastAPI server. Make sure FastAPI is running on http://127.0.0.1:8000."
+                "Unable to connect to the FastAPI server. " +
+                "Make sure FastAPI is running on " +
+                "http://127.0.0.1:8000."
             );
         }
 
@@ -371,30 +392,12 @@
 
         if (!response.ok) {
 
-            let message =
-                "Unable to sign in.";
-
-            if (data.detail) {
-
-                if (Array.isArray(data.detail)) {
-
-                    message =
-                        data.detail
-                            .map(
-                                item =>
-                                    item.msg ||
-                                    "Invalid input."
-                            )
-                            .join(" ");
-
-                } else {
-
-                    message =
-                        data.detail;
-                }
-            }
-
-            throw new Error(message);
+            throw new Error(
+                getErrorMessage(
+                    data,
+                    "Unable to sign in."
+                )
+            );
         }
 
 
@@ -420,10 +423,12 @@
                     ? gateName.value.trim()
                     : "";
 
+
             const email =
                 gateEmail
                     ? gateEmail.value.trim().toLowerCase()
                     : "";
+
 
             const password =
                 gatePw
@@ -523,6 +528,13 @@
                     );
 
 
+                    /*
+                     * Signup does NOT automatically mark the user
+                     * as logged in.
+                     *
+                     * User must sign in after creating account.
+                     */
+
                     try {
 
                         sessionStorage.setItem(
@@ -554,6 +566,7 @@
                 const user =
                     result.user || {};
 
+
                 const userName =
                     user.name || email;
 
@@ -564,19 +577,38 @@
                 );
 
 
+                // =================================================
+                // IMPORTANT — LOGIN STATE
+                // =================================================
+
                 /*
-                 * IMPORTANT:
+                 * The main index.html navbar checks:
                  *
-                 * We do NOT store:
+                 * localStorage.getItem("voyagex_logged_in")
                  *
-                 * access_token
-                 * refresh_token
-                 * JWT
-                 * Bearer token
-                 *
-                 * The frontend only remembers the user's
-                 * display information for the current UI.
+                 * Therefore we set it to "true" only after
+                 * FastAPI confirms a successful login.
                  */
+
+                try {
+
+                    localStorage.setItem(
+                        "voyagex_logged_in",
+                        "true"
+                    );
+
+                } catch (error) {
+
+                    console.warn(
+                        "Could not save login state:",
+                        error
+                    );
+                }
+
+
+                // =================================================
+                // STORE DISPLAY INFORMATION
+                // =================================================
 
                 try {
 
@@ -585,24 +617,28 @@
                             ? gateRemember.checked
                             : false;
 
+
                     const storage =
                         remember
                             ? localStorage
                             : sessionStorage;
+
 
                     storage.setItem(
                         "voyagex_user_email",
                         user.email || email
                     );
 
+
                     storage.setItem(
                         "voyagex_user_name",
                         userName
                     );
 
+
                     /*
-                     * Clear the other storage so the same
-                     * information doesn't remain in both.
+                     * Remove the same information from the
+                     * opposite storage.
                      */
 
                     const otherStorage =
@@ -610,16 +646,28 @@
                             ? sessionStorage
                             : localStorage;
 
+
                     otherStorage.removeItem(
                         "voyagex_user_email"
                     );
+
 
                     otherStorage.removeItem(
                         "voyagex_user_name"
                     );
 
-                } catch {}
+                } catch (error) {
 
+                    console.warn(
+                        "Could not save user information:",
+                        error
+                    );
+                }
+
+
+                // =================================================
+                // SUCCESS TOAST
+                // =================================================
 
                 try {
 
@@ -633,9 +681,9 @@
                 } catch {}
 
 
-                // ------------------------------------------------
-                // RETURN TO EXISTING SITE
-                // ------------------------------------------------
+                // =================================================
+                // RETURN TO HOME
+                // =================================================
 
                 if (
                     typeof window.vxNavigate ===
@@ -659,6 +707,7 @@
                     "VoyageX authentication error:",
                     error
                 );
+
 
                 showError(
                     error.message ||
@@ -685,6 +734,7 @@
 
                 event.preventDefault();
 
+
                 if (
                     typeof window.toast ===
                     "function"
@@ -704,4 +754,4 @@
         );
     }
 
-})();
+})()
