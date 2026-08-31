@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Freight Forecast — VoyageX</title>
+<meta name="description" content="Live freight rate forecasting for bulk cargo moving into India's East Coast.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="assets/css/00-tokens.css">
+<link rel="stylesheet" href="assets/css/01-base.css">
+<link rel="stylesheet" href="assets/css/02-background.css">
+<link rel="stylesheet" href="assets/css/18-glass-overrides.css">
+<style>
+  .fc-topbar{position:relative;z-index:2;padding:26px 0;}
+  .fc-topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .fc-logo{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:-.01em;}
+  .fc-logo span{color:var(--signal);}
+  .fc-logo svg{width:22px;height:22px;color:var(--signal);}
+  .back-home{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12.5px;
+    color:var(--steel);border:1px solid var(--line-strong);padding:9px 16px;border-radius:100px;transition:.2s;}
+  .back-home:hover{color:var(--signal);border-color:var(--signal);}
+  .back-home svg{width:14px;height:14px;}
+  .fc-empty{min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1;}
+</style>
+</head>
+<body>
+
+<div class="site-bg" aria-hidden="true">
+  <div class="site-bg-gradient"></div>
+  <div class="site-bg-photo"></div>
+  <div class="site-bg-glow"></div>
+  <div class="site-bg-shimmer"></div>
+  <div class="site-bg-vignette"></div>
+</div>
+
+<div class="fc-topbar">
+  <div class="wrap">
+    <div class="fc-logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 12 L21 12 M12 3 L12 21 M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.4" opacity=".4"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      Voyage<span>X</span>
+    </div>
+    <a href="index.html" class="back-home">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Home
+    </a>
+  </div>
+</div>
+
+<main>
+  <div class="fc-empty wrap"></div>
+</main>
+
+</body>
+</html>

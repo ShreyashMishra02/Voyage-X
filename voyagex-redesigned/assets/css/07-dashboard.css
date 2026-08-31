@@ -1,0 +1,35 @@
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.dash-shell{background:var(--hull);border:1px solid var(--line-strong);border-radius:var(--radius-l);
+  overflow:hidden;box-shadow:var(--shadow-2);}
+.dash-tabs{display:flex;gap:4px;padding:14px 18px 0;border-bottom:1px solid var(--line);}
+.dash-tab{font-family:var(--font-mono);font-size:12.5px;color:var(--steel-dim);padding:10px 16px;border-radius:8px 8px 0 0;
+  border-bottom:2px solid transparent;}
+.dash-tab.active{color:var(--fog);border-color:var(--signal);}
+.dash-body{padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:860px){.dash-body{grid-template-columns:1fr;}}
+
+.kpi-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(max-width:700px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+.kpi{background:var(--hull-2);border:1px solid var(--line);border-radius:var(--radius-m);padding:16px 18px;}
+.kpi span{font-size:11.5px;color:var(--steel-dim);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.05em;}
+.kpi b{display:block;font-family:var(--font-mono);font-size:21px;margin-top:6px;}
+.kpi b.up{color:var(--good);}
+.kpi b.down{color:var(--danger);}
+
+.chart-card{background:var(--hull-2);border:1px solid var(--line);border-radius:var(--radius-m);padding:20px;}
+.chart-card h4{font-size:14px;margin-bottom:4px;}
+.chart-card .sub{font-size:12px;color:var(--steel-dim);margin-bottom:14px;}
+.chart-card canvas{max-height:220px;}
+
+.pos-table{grid-column:1/-1;background:var(--hull-2);border:1px solid var(--line);border-radius:var(--radius-m);
+  overflow:hidden;}
+.pos-table table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.pos-table th{text-align:left;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--steel-dim);padding:14px 16px;border-bottom:1px solid var(--line);font-weight:500;}
+.pos-table td{padding:13px 16px;border-bottom:1px solid var(--line);color:var(--steel);}
+.pos-table tr:last-child td{border-bottom:none;}
+.pos-table td.strong{color:var(--fog);font-family:var(--font-mono);}
+.pos-table td.mono{font-family:var(--font-mono);}
+

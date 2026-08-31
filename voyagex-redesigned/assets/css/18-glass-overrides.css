@@ -1,0 +1,64 @@
+/* ============================================================
+   GLASS OVERRIDES — loaded last on purpose.
+   Every card-like surface in the site already reads its fill
+   colour from --hull/--hull-2/--hull-3 (now translucent teal) and
+   its border from --line/--line-strong (now thin cyan). This file
+   adds the one thing a CSS variable can't carry on its own:
+   backdrop-filter blur, so those translucent fills actually read
+   as frosted glass over the animated background instead of flat
+   dark panels.
+   ============================================================ */
+.route-card,
+.ai-search-panel,
+.feat-card,
+.dash-shell,
+.chart-card,
+.pos-table,
+.cargo-card,
+.ports-map-card,
+.port-detail,
+.price-card,
+.testi-card,
+.gate-card,
+.modal,
+.cmdk,
+.tool-panel,
+.data-table-wrap,
+.recommend-banner,
+.answer-card,
+.chat-panel,
+.chat-greet,
+.toast,
+.route-card,
+#ticker,
+#nav{
+  backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+/* subtle inner cyan hairline + soft glow on the primary glass
+   surfaces, reinforcing the "thin cyan border" brief on hover */
+.route-card:hover,
+.feat-card:hover,
+.cargo-card:hover,
+.price-card:hover,
+.chart-card:hover{
+  border-color:var(--line-strong);
+  box-shadow:var(--shadow-1), inset 0 0 0 1px rgba(57,233,225,0.05);
+}
+
+/* command palette + modals sit above blurred glass too, but need
+   a touch more opacity so form fields stay legible */
+.cmdk,.modal{background:var(--hull-3);}
+
+@supports not (backdrop-filter: blur(1px)){
+  /* fallback for browsers without backdrop-filter support: fall
+     back to a more opaque, non-blurred fill so text stays legible */
+  .route-card,.ai-search-panel,.feat-card,.dash-shell,.chart-card,
+  .pos-table,.cargo-card,.ports-map-card,.port-detail,.price-card,
+  .testi-card,.gate-card,.modal,.cmdk,.tool-panel,.data-table-wrap,
+  .recommend-banner,.answer-card,.chat-panel,.chat-greet,.toast,
+  #ticker,#nav{
+    background:var(--hull-solid);
+  }
+}

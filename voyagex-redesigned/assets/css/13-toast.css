@@ -1,0 +1,14 @@
+/* ============================================================
+   TOASTS
+   ============================================================ */
+#toast-region{position:fixed;bottom:104px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:10px;}
+.toast{display:flex;align-items:center;gap:10px;background:var(--hull);border:1px solid var(--line-strong);
+  border-left:3px solid var(--good);border-radius:var(--radius-m);padding:14px 18px;box-shadow:var(--shadow-1);
+  font-size:13.5px;min-width:240px;transform:translateX(20px);opacity:0;animation:toastIn .35s var(--ease) forwards;}
+.toast.err{border-left-color:var(--danger);}
+@keyframes toastIn{to{transform:translateX(0);opacity:1;}}
+.toast.leaving{animation:toastOut .3s var(--ease) forwards;}
+@keyframes toastOut{to{transform:translateX(20px);opacity:0;}}
+.toast svg{width:16px;height:16px;color:var(--good);flex-shrink:0;}
+.toast.err svg{color:var(--danger);}
+

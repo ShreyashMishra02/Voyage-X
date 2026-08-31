@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoyageX — Freight Intelligence for Bulk Cargo</title>
+<meta name="description" content="AI-driven freight rate forecasting and vessel chartering intelligence for bulk cargo moving from Australia, the US, Mozambique, Russia and Indonesia into India's East Coast.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<!-- ============================================================
+     STYLESHEETS — loaded in cascade order. See
+     assets/css/18-glass-overrides.css header comment for the
+     full ordered list.
+     ============================================================ -->
+<link rel="stylesheet" href="assets/css/00-tokens.css">
+<link rel="stylesheet" href="assets/css/01-base.css">
+<link rel="stylesheet" href="assets/css/02-background.css">
+<link rel="stylesheet" href="assets/css/03-intro.css">
+<link rel="stylesheet" href="assets/css/05-hero-trust.css">
+<link rel="stylesheet" href="assets/css/08-cargo-cards.css">
+<link rel="stylesheet" href="assets/css/09-ports-pricing.css">
+<link rel="stylesheet" href="assets/css/11-footer.css">
+<link rel="stylesheet" href="assets/css/12-modal-auth.css">
+<link rel="stylesheet" href="assets/css/13-toast.css">
+<link rel="stylesheet" href="assets/css/15-reveal.css">
+<link rel="stylesheet" href="assets/css/16-login-gate.css">
+<link rel="stylesheet" href="assets/css/18-glass-overrides.css">
+</head>
+<body>
+
+<!-- ============================================================
+     SIGN UP / SIGN IN GATE
+     Shown first, before anything else on the site. Demo auth —
+     any name/email/password combo works — or skip straight in
+     with "Continue as guest". See assets/js/15-login-gate.js.
+     ============================================================ -->
+<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-bg" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><use href="#vx-globe-mark"></use></svg>
+  </div>
+  <div class="gate-card">
+    <div class="gate-logo">
+      <svg class="mark" viewBox="0 0 24 24" fill="none"><path d="M3 12 L21 12 M12 3 L12 21 M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.4" opacity=".4"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+      Voyage<span>X</span>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" id="tabSignup" class="active" role="tab" aria-selected="true">Sign up</button>
+      <button type="button" id="tabSignin" role="tab" aria-selected="false">Sign in</button>
+    </div>
+
+    <h2 id="gateTitle">Create your desk account</h2>
+    <p class="g-sub" id="gateSub">Set up access to live freight forecasts and port intelligence.</p>
+
+    <form id="gateForm" novalidate>
+      <div class="field" id="gateNameField">
+        <label for="gateName">Full name</label>
+        <input id="gateName" type="text" autocomplete="name" placeholder="Alex Chen">
+      </div>
+      <div class="field">
+        <label for="gateEmail">Work email</label>
+        <input id="gateEmail" type="email" autocomplete="email" placeholder="you@company.com">
+      </div>
+      <div class="field">
+        <label for="gatePw">Password</label>
+        <div class="pw-wrap">
+          <input id="gatePw" type="password" autocomplete="new-password" placeholder="••••••••">
+          <button type="button" class="pw-toggle" id="gatePwToggle" aria-label="Show password">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="gate-error" id="gateError"></div>
+      <div class="gate-remember">
+        <label><input type="checkbox" id="gateRemember"> Keep me signed in</label>
+        <a href="#" id="gateForgot">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary" id="gateSubmit" style="width:100%;justify-content:center;">Create account</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <button type="button" class="btn btn-ghost" id="gateGuest" style="width:100%;justify-content:center;">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.4"/><path d="M4 20c1.6-3.6 4.8-5.5 8-5.5s6.4 1.9 8 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Continue as guest
+    </button>
+
+    <p class="form-foot" id="gateSwitchLine"><span id="gateSwitchQ">Already have an account?</span> <a href="#" id="gateSwitchLink">Sign in</a></p>
+  </div>
+</div>
+<script>
+/* Runs immediately (before the rest of the page paints) so a
+   returning visitor with a saved session never sees the gate flash. */
+(function(){
+  var hasSession = !!(localStorage.getItem('voyagex_session') || sessionStorage.getItem('voyagex_session'));
+  if(hasSession){
+    document.getElementById('loginGate').style.display = 'none';
+  } else {
+    document.body.classList.add('gate-active');
+  }
+})();
+</script>
+
+<!-- ============================================================
+     SHARED SVG DEFS
+     One definition of the VoyageX "globe mark" — a rotating globe
+     with orbit rings and pulsing route pins — reused via <use> at
+     two sizes: full-size in the intro splash, and small in the
+     permanent nav badge (top right of the header).
+     ============================================================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="vxGlobeGradient" cx="38%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#0F5C60"/>
+      <stop offset="55%" stop-color="#0A3339"/>
+      <stop offset="100%" stop-color="#041619"/>
+    </radialGradient>
+
+    <symbol id="vx-globe-mark" viewBox="0 0 100 100">
+      <!-- outer halo -->
+      <circle class="vx-globe-halo" cx="50" cy="50" r="47"></circle>
+
+      <!-- rotating orbit rings -->
+      <ellipse class="vx-globe-orbit" cx="50" cy="50" rx="46" ry="18"></ellipse>
+      <ellipse class="vx-globe-orbit rev" cx="50" cy="50" rx="18" ry="46"></ellipse>
+
+      <!-- sphere + latitude grid + pins, all spinning together -->
+      <g class="vx-globe-spin-group">
+        <circle class="vx-globe-core" cx="50" cy="50" r="34"></circle>
+        <circle class="vx-globe-outline" cx="50" cy="50" r="34"></circle>
+        <ellipse class="vx-globe-lat" cx="50" cy="50" rx="34" ry="11"></ellipse>
+        <ellipse class="vx-globe-lat" cx="50" cy="50" rx="34" ry="22"></ellipse>
+        <ellipse class="vx-globe-lat" cx="50" cy="34" rx="20" ry="6"></ellipse>
+        <path class="vx-globe-link" d="M30,40 Q50,20 70,36"></path>
+        <path class="vx-globe-link" d="M30,40 Q42,62 62,64"></path>
+
+        <g class="vx-pin vx-pin-1">
+          <circle class="vx-pin-pulse" cx="30" cy="40" r="2.4"></circle>
+          <circle class="vx-pin" cx="30" cy="40" r="2.2"></circle>
+        </g>
+        <g class="vx-pin vx-pin-2">
+          <circle class="vx-pin-pulse" cx="70" cy="36" r="2.4"></circle>
+          <circle class="vx-pin" cx="70" cy="36" r="2.2"></circle>
+        </g>
+        <g class="vx-pin vx-pin-3">
+          <circle class="vx-pin-pulse" cx="62" cy="64" r="2.4"></circle>
+          <circle class="vx-pin" cx="62" cy="64" r="2.2"></circle>
+        </g>
+      </g>
+    </symbol>
+
+    <symbol id="vx-ship-mark" viewBox="0 0 120 64">
+      <path d="M6,46 L114,46 L102,58 L18,58 Z" fill="rgba(9,30,36,0.9)" stroke="var(--signal)" stroke-width="1.2"></path>
+      <rect x="30" y="30" width="16" height="16" fill="rgba(9,30,36,0.9)" stroke="var(--signal)" stroke-width="1.1"></rect>
+      <rect x="52" y="22" width="12" height="24" fill="rgba(9,30,36,0.9)" stroke="var(--signal)" stroke-width="1.1"></rect>
+      <rect x="70" y="34" width="20" height="12" fill="rgba(9,30,36,0.9)" stroke="var(--signal)" stroke-width="1.1"></rect>
+      <line x1="58" y1="22" x2="58" y2="8" stroke="var(--signal)" stroke-width="1.4"></line>
+      <path d="M4,50 Q20,42 40,50 Q60,58 80,50 Q100,42 118,50" fill="none" stroke="var(--signal)" stroke-width="1.1" opacity=".6"></path>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============================================================
+     ANIMATED SITE BACKGROUND (fixed, behind everything)
+     Deep teal gradient → cyan-graded maritime photo → cyan radial
+     glow → shimmer → dark vignette → a slow drifting ship
+     silhouette, piercing the water.
+     ============================================================ -->
+<div class="site-bg" aria-hidden="true">
+  <div class="site-bg-gradient"></div>
+  <div class="site-bg-photo"></div>
+  <div class="site-bg-glow"></div>
+  <div class="site-bg-shimmer"></div>
+  <div class="site-bg-vignette"></div>
+</div>
+
+<!-- ============================================================
+     FLOATING SEA-WAVE ANIMATION (fixed, bottom of viewport)
+     ============================================================ -->
+<div class="sea-waves" aria-hidden="true">
+  <svg class="wave-1" viewBox="0 0 4800 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,110 C200,180 400,40 600,110 C800,180 1000,40 1200,110 C1400,180 1600,40 1800,110 C2000,180 2200,40 2400,110 L2400,220 L0,220 Z M2400,110 C2600,180 2800,40 3000,110 C3200,180 3400,40 3600,110 C3800,180 4000,40 4200,110 C4400,180 4600,40 4800,110 L4800,220 L2400,220 Z"/>
+  </svg>
+  <svg class="wave-2" viewBox="0 0 4800 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,140 C300,80 500,190 800,130 C1100,70 1300,180 1600,120 C1900,60 2100,170 2400,130 L2400,220 L0,220 Z M2400,130 C2700,70 2900,180 3200,120 C3500,60 3700,170 4000,130 C4300,70 4500,180 4800,130 L4800,220 L2400,220 Z"/>
+  </svg>
+  <svg class="wave-3" viewBox="0 0 4800 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,160 C250,120 550,200 850,150 C1150,100 1450,190 1750,150 C2050,110 2250,180 2400,150 L2400,220 L0,220 Z M2400,150 C2650,110 2850,180 3150,150 C3450,110 3750,190 4050,150 C4350,120 4650,200 4800,150 L4800,220 L2400,220 Z"/>
+  </svg>
+</div>
+
+<!-- ============ TOASTS ============ -->
+<div id="toast-region"></div>
+
+<!-- ============ MAIN ============ -->
+<main>
+<div id="page-home" class="page-view">
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">Freight intelligence for bulk cargo</div>
+      <h1>Forecast freight.<br>Charter with <em>confidence.</em></h1>
+      <p>VoyageX models freight rates and port congestion for bulk cargo moving from overseas load ports into India's East Coast — so your desk charters the right vessel, at the right price, at the right time.</p>
+      <div class="hero-cta">
+        <a href="forecast.html" class="btn btn-ghost">See live forecasts</a>
+      </div>
+    </div>
+
+    <div class="route-card reveal">
+      <div class="route-card-head">
+        <span class="rc-title">Newcastle → Paradip · Capesize</span>
+        <div class="route-live"><span class="dot"></span>Live</div>
+      </div>
+      <svg class="route-svg" viewBox="0 0 500 220">
+        <path class="route-bg-line" d="M46,150 C160,60 300,210 460,40"/>
+        <path class="route-line" d="M46,150 C160,60 300,210 460,40"/>
+        <circle class="route-node origin" cx="46" cy="150" r="6"/>
+        <circle class="route-node dest" cx="460" cy="40" r="6"/>
+        <text class="route-label strong" x="14" y="176">Newcastle</text>
+        <text class="route-label" x="14" y="190">AU · Load port</text>
+        <text class="route-label strong" x="416" y="26">Paradip</text>
+        <text class="route-label" x="422" y="14">IN · Discharge</text>
+        <g class="route-ship"><path d="M-6,-3.5 L6,0 L-6,3.5 L-2.5,0 Z" fill="var(--signal)"/></g>
+      </svg>
+      <div class="route-foot">
+        <div class="rf-item"><span>Distance</span><b class="mono">6,420 nm</b></div>
+        <div class="rf-item"><span>Forecast, 30d</span><b class="mono up">$18.40/t ▲</b></div>
+        <div class="rf-item"><span>Transit</span><b class="mono">~15 days</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARGO -->
+<section id="cargo">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Cargo we help you move</div>
+      <h2>Built around the cargo, not a generic shipment.</h2>
+      <p>Handling, stowage, and lashing differ by commodity — VoyageX's rate models and port data are split the same way.</p>
+    </div>
+    <div class="cargo-grid reveal">
+      <div class="cargo-card" data-tilt tabindex="0" role="button">
+        <div class="cargo-stage"><div class="mat-orb"><div class="mat-orb-spin"><img src="assets/images/cargo/iron-ore-orb.png" alt="Iron ore" loading="lazy"></div><div class="mat-orb-shine" aria-hidden="true"></div></div></div>
+        <h4>Iron ore</h4>
+        <p>High-density fines and lump ore, trimmed level and monitored for moisture to prevent cargo shift or liquefaction.</p>
+        <span class="handling-tag">Trimmed, moisture-checked</span>
+      </div>
+      <div class="cargo-card" data-tilt tabindex="0" role="button">
+        <div class="cargo-stage"><div class="mat-orb"><div class="mat-orb-spin"><img src="assets/images/cargo/coal-orb.png" alt="Coal" loading="lazy"></div><div class="mat-orb-shine" aria-hidden="true"></div></div></div>
+        <h4>Coal</h4>
+        <p>Thermal &amp; coking coal, bulk-loaded and trimmed level to prevent shift, with moisture content checked pre-stow.</p>
+        <span class="handling-tag">Trimmed, moisture-checked</span>
+      </div>
+      <div class="cargo-card" data-tilt tabindex="0" role="button">
+        <div class="cargo-stage"><div class="mat-orb"><div class="mat-orb-spin"><img src="assets/images/cargo/bauxite-orb.png" alt="Bauxite" loading="lazy"></div><div class="mat-orb-shine" aria-hidden="true"></div></div></div>
+        <h4>Bauxite</h4>
+        <p>Aluminium ore moved in bulk, trimmed level and monitored for moisture the same as other high-density ores.</p>
+        <span class="handling-tag">Moisture-monitored</span>
+      </div>
+      <div class="cargo-card" data-tilt tabindex="0" role="button">
+        <div class="cargo-stage"><div class="mat-orb"><div class="mat-orb-spin"><img src="assets/images/cargo/grains-orb.png" alt="Grains" loading="lazy"></div><div class="mat-orb-shine" aria-hidden="true"></div></div></div>
+        <h4>Grains</h4>
+        <p>Wheat and soybean, fumigated and loaded to IMO grain-stability rules.</p>
+        <span class="handling-tag">IMO grain rules</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTS -->
+<section id="ports">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">East Coast India</div>
+      <h2>Seven ports. One desk view.</h2>
+      <p>Click a port for current berth wait, draft, and the cargo it typically handles. Map is stylised for clarity, not to navigational scale.</p>
+    </div>
+    <div class="ports-layout reveal">
+      <div class="ports-map-card">
+        <div id="leafletMap"></div>
+        <p style="font-size:11.5px;color:var(--steel-dim);margin-top:10px;">Live map via OpenStreetMap. Click a port marker for real current weather at that port.</p>
+      </div>
+      <div class="port-detail" id="portDetail">
+        <div class="pd-name">Paradip</div>
+        <div class="pd-state mono">Odisha · Major port</div>
+        <div class="pd-stats">
+          <div class="pd-stat"><span>Berth wait</span><b>3.2 days</b></div>
+          <div class="pd-stat"><span>Max draft</span><b>18.1 m</b></div>
+          <div class="pd-stat"><span>Anchorage</span><b>Outer roads</b></div>
+          <div class="pd-stat"><span>Rail evacuation</span><b>Yes</b></div>
+        </div>
+        <div class="pd-cargo"><span>Iron ore</span><span>Coking coal</span><span>Limestone</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /page-home -->
+
+</main>
+
+<!-- ============================================================
+     SCRIPTS — loaded in dependency order. Classic (non-module)
+     scripts share one global scope, so top-level consts/functions
+     declared in an earlier file are available to every file that
+     loads after it.
+     ============================================================ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="assets/js/01-utils-toast.js"></script>
+<script src="assets/js/04-theme.js"></script>
+<script src="assets/js/08-cargo-tilt.js"></script>
+<script src="assets/js/09-ports-stats.js"></script>
+<script src="assets/js/12-newsletter.js"></script>
+<script src="assets/js/13-reveal-scroll.js"></script>
+<script src="assets/js/15-login-gate.js"></script>
+<script src="assets/js/16-router.js"></script>
+<script src="assets/js/23-port-map-weather.js"></script>
+</body>
+</html>
