@@ -1,0 +1,4010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VoyageX - Freight Rate Forecast</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background: #f6f7f9;
+            color: #111827;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        .wrap {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        /* =====================================================
+           TOP BAR
+        ===================================================== */
+
+        .fc-topbar {
+            height: 68px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+
+        .fc-topbar .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .fc-logo {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .fc-logo svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .fc-logo span {
+            color: #2563eb;
+        }
+
+        .back-home {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+            color: #4b5563;
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .back-home:hover {
+            color: #111827;
+        }
+
+        .back-home svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* =====================================================
+           PAGE
+        ===================================================== */
+
+        .forecast-page {
+            padding: 55px 0 80px;
+        }
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .fc-header {
+            margin-bottom: 35px;
+        }
+
+        .fc-kicker {
+            color: #2563eb;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 9px;
+        }
+
+        .fc-header h1 {
+            font-size: 42px;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            margin-bottom: 12px;
+        }
+
+        .fc-description {
+            color: #6b7280;
+            font-size: 16px;
+            max-width: 650px;
+            line-height: 1.6;
+        }
+
+        /* =====================================================
+           FORM CARD
+        ===================================================== */
+
+        .fc-form-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+        }
+
+        .fc-section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 28px;
+        }
+
+        .fc-section-heading > div {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .fc-section-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 32px;
+            height: 32px;
+
+            border-radius: 8px;
+
+            background: #eff6ff;
+            color: #2563eb;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .fc-section-heading h2 {
+            font-size: 20px;
+            letter-spacing: -0.3px;
+        }
+
+        .fc-live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+            color: #16a34a;
+
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .fc-live-indicator span {
+            width: 7px;
+            height: 7px;
+
+            background: #22c55e;
+            border-radius: 50%;
+
+            box-shadow: 0 0 0 4px #dcfce7;
+        }
+
+        .fc-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .fc-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .fc-field > span {
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .fc-field input,
+        .fc-field select {
+            width: 100%;
+            height: 46px;
+
+            padding: 0 13px;
+
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+
+            background: #ffffff;
+            color: #111827;
+
+            outline: none;
+
+            transition:
+                border-color 0.2s,
+                box-shadow 0.2s;
+        }
+
+        .fc-field input:focus,
+        .fc-field select:focus {
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .fc-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 26px;
+        }
+
+        .fc-submit {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+
+            height: 46px;
+
+            padding: 0 20px;
+
+            border: none;
+            border-radius: 8px;
+
+            background: #111827;
+            color: white;
+
+            cursor: pointer;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transition:
+                background 0.2s,
+                transform 0.2s;
+        }
+
+        .fc-submit:hover {
+            background: #1f2937;
+            transform: translateY(-1px);
+        }
+
+        .fc-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .fc-submit span {
+            font-size: 20px;
+        }
+
+        .fc-spinner {
+            width: 15px;
+            height: 15px;
+
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+
+            border-radius: 50%;
+
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* =====================================================
+           ERROR
+        ===================================================== */
+
+        .fc-error {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+
+            margin-top: 20px;
+            padding: 14px 16px;
+
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+
+            background: #fef2f2;
+            color: #991b1b;
+
+            font-size: 13px;
+        }
+
+        .fc-error strong {
+            font-size: 12px;
+        }
+
+        /* =====================================================
+           EMPTY STATE
+        ===================================================== */
+
+        .fc-empty-state {
+            text-align: center;
+
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+
+            border-radius: 16px;
+
+            padding: 70px 30px;
+
+            margin-bottom: 35px;
+        }
+
+        .fc-empty-icon {
+            width: 60px;
+            height: 60px;
+
+            margin: 0 auto 20px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .fc-empty-icon svg {
+            width: 36px;
+            height: 36px;
+        }
+
+        .fc-empty-state h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .fc-empty-state p {
+            max-width: 550px;
+            margin: 0 auto;
+
+            color: #6b7280;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* =====================================================
+           LOADING
+        ===================================================== */
+
+        .fc-loading-state {
+            text-align: center;
+
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+
+            border-radius: 16px;
+
+            padding: 45px 30px;
+
+            margin-bottom: 35px;
+        }
+
+        .fc-loading-line {
+            width: 220px;
+            height: 4px;
+
+            margin: 0 auto 18px;
+
+            background: #e5e7eb;
+            overflow: hidden;
+            border-radius: 10px;
+
+            position: relative;
+        }
+
+        .fc-loading-line::after {
+            content: "";
+
+            position: absolute;
+            top: 0;
+            left: -40%;
+
+            width: 40%;
+            height: 100%;
+
+            background: #2563eb;
+
+            animation: loadingLine 1.2s infinite;
+        }
+
+        @keyframes loadingLine {
+            from {
+                left: -40%;
+            }
+
+            to {
+                left: 100%;
+            }
+        }
+
+        .fc-loading-state p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        /* =====================================================
+           RESULTS HEADER
+        ===================================================== */
+
+        .fc-results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+
+            margin-bottom: 22px;
+        }
+
+        .fc-results-header h2 {
+            font-size: 28px;
+            letter-spacing: -0.7px;
+            margin-bottom: 7px;
+        }
+
+        .fc-results-header > div:first-child > p:last-child {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .fc-model-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .fc-model-badge span {
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: #9ca3af;
+            font-weight: 700;
+        }
+
+        .fc-model-badge strong {
+            font-size: 13px;
+            color: #374151;
+        }
+
+        /* =====================================================
+           CHART
+        ===================================================== */
+
+        .fc-chart-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+
+            border-radius: 16px;
+
+            padding: 25px;
+
+            margin-bottom: 22px;
+        }
+
+        .fc-chart-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+
+            margin-bottom: 20px;
+        }
+
+        .fc-chart-label {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+
+            margin-bottom: 6px;
+        }
+
+        .fc-chart-value {
+            font-size: 30px;
+            font-weight: 700;
+
+            letter-spacing: -1px;
+        }
+
+        .fc-chart-value small {
+            color: #9ca3af;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .fc-chart-range {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+
+            gap: 4px;
+        }
+
+        .fc-chart-range span {
+            color: #9ca3af;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .fc-chart-range strong {
+            font-size: 14px;
+        }
+
+        .fc-chart-range small {
+            color: #9ca3af;
+            font-size: 10px;
+        }
+
+        .fc-chart {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .fc-chart svg {
+            width: 100%;
+            height: 330px;
+            display: block;
+        }
+
+        .fc-grid-line {
+            stroke: #e5e7eb;
+            stroke-width: 1;
+        }
+
+        .fc-chart-line {
+            stroke: #2563eb;
+            stroke-width: 3;
+        }
+
+        .fc-chart-dot {
+            fill: #2563eb;
+            stroke: #ffffff;
+            stroke-width: 3;
+        }
+
+        .fc-chart-x-axis {
+            display: grid;
+
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(80px, 1fr)
+            );
+
+            margin-left: 65px;
+            margin-right: 30px;
+
+            margin-top: -45px;
+
+            position: relative;
+            z-index: 2;
+        }
+
+        .fc-chart-x-axis span {
+            text-align: center;
+
+            color: #9ca3af;
+
+            font-size: 10px;
+        }
+
+        /* =====================================================
+           FORECAST CARDS
+        ===================================================== */
+
+        .fc-forecast-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(170px, 1fr));
+
+            gap: 14px;
+
+            margin-bottom: 22px;
+        }
+
+        .fc-forecast-card {
+            background: #ffffff;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 12px;
+
+            padding: 18px;
+        }
+
+        .fc-forecast-card-active {
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 1px #2563eb;
+        }
+
+        .fc-card-date {
+            color: #6b7280;
+
+            font-size: 11px;
+            font-weight: 600;
+
+            margin-bottom: 10px;
+        }
+
+        .fc-card-rate {
+            font-size: 23px;
+            font-weight: 700;
+
+            letter-spacing: -0.6px;
+
+            margin-bottom: 8px;
+        }
+
+        .fc-card-rate small {
+            color: #9ca3af;
+
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .fc-card-uncertainty {
+            color: #6b7280;
+
+            font-size: 11px;
+
+            margin-bottom: 14px;
+        }
+
+        .fc-card-uncertainty span {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 3px;
+        }
+
+        .fc-card-date-full {
+            padding-top: 10px;
+
+            border-top: 1px solid #f3f4f6;
+
+            color: #9ca3af;
+
+            font-size: 9px;
+        }
+
+        /* =====================================================
+           INFO GRID
+        ===================================================== */
+
+        .fc-info-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 14px;
+
+            margin-bottom: 50px;
+        }
+
+        .fc-info-card {
+            background: #ffffff;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 12px;
+
+            padding: 18px;
+        }
+
+        .fc-info-card span {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 7px;
+        }
+
+        .fc-info-card strong {
+            font-size: 14px;
+        }
+
+        /* =====================================================
+           RECOMMENDATION
+        ===================================================== */
+
+        .fc-recommendation {
+            margin-top: 25px;
+        }
+
+        .fc-recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+
+            margin-bottom: 22px;
+        }
+
+        .fc-recommendation-header h2 {
+            font-size: 28px;
+
+            letter-spacing: -0.7px;
+
+            margin-bottom: 7px;
+        }
+
+        .fc-recommendation-header p:last-child {
+            color: #6b7280;
+
+            font-size: 14px;
+        }
+
+        .fc-score-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .fc-score-badge span {
+            color: #9ca3af;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 3px;
+        }
+
+        .fc-score-badge strong {
+            font-size: 25px;
+        }
+
+        /* =====================================================
+           OPTIMAL CARD
+        ===================================================== */
+
+        .fc-optimal-card {
+            background: #ffffff;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 16px;
+
+            padding: 28px;
+
+            box-shadow:
+                0 8px 30px rgba(15, 23, 42, 0.04);
+
+            margin-bottom: 25px;
+        }
+
+        .fc-optimal-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 28px;
+        }
+
+        .fc-optimal-label {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 6px;
+        }
+
+        .fc-optimal-top h3 {
+            font-size: 25px;
+
+            letter-spacing: -0.5px;
+        }
+
+        .fc-risk-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 7px 11px;
+
+            background: #f0fdf4;
+            color: #15803d;
+
+            border-radius: 100px;
+
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .fc-risk-pill span {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        /* =====================================================
+           ROUTE
+        ===================================================== */
+
+        .fc-route {
+            display: grid;
+
+            grid-template-columns: 1fr auto 1fr;
+
+            align-items: center;
+
+            padding: 20px;
+
+            background: #f9fafb;
+
+            border-radius: 10px;
+
+            margin-bottom: 22px;
+        }
+
+        .fc-route > div:not(.fc-route-arrow) span {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 5px;
+        }
+
+        .fc-route strong {
+            font-size: 16px;
+        }
+
+        .fc-route-arrow {
+            padding: 0 30px;
+
+            color: #9ca3af;
+
+            font-size: 20px;
+        }
+
+        /* =====================================================
+           OPTIMAL METRICS
+        ===================================================== */
+
+        .fc-optimal-metrics {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            margin-bottom: 25px;
+        }
+
+        .fc-optimal-metric {
+            padding: 17px;
+
+            border-right: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .fc-optimal-metric:nth-child(3n) {
+            border-right: none;
+        }
+
+        .fc-optimal-metric:nth-last-child(-n+3) {
+            border-bottom: none;
+        }
+
+        .fc-optimal-metric span {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 7px;
+        }
+
+        .fc-optimal-metric strong {
+            font-size: 16px;
+        }
+
+        .fc-optimal-metric small {
+            color: #9ca3af;
+
+            font-size: 9px;
+            font-weight: 500;
+        }
+
+        /* =====================================================
+           REASONS
+        ===================================================== */
+
+        .fc-reasons {
+            margin-bottom: 25px;
+        }
+
+        .fc-reasons-heading {
+            color: #6b7280;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 12px;
+        }
+
+        .fc-reasons-list {
+            display: grid;
+
+            gap: 9px;
+        }
+
+        .fc-reason {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .fc-reason > span {
+            color: #16a34a;
+
+            font-weight: 700;
+
+            margin-top: 1px;
+        }
+
+        .fc-reason p {
+            color: #4b5563;
+
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+        /* =====================================================
+           RISK BREAKDOWN
+        ===================================================== */
+
+        .fc-risk-breakdown {
+            padding-top: 22px;
+
+            border-top: 1px solid #e5e7eb;
+
+            margin-bottom: 25px;
+        }
+
+        .fc-risk-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 12px;
+        }
+
+        .fc-risk-grid > div {
+            padding: 14px;
+
+            background: #f9fafb;
+
+            border-radius: 8px;
+        }
+
+        .fc-risk-grid span {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 5px;
+        }
+
+        .fc-risk-grid strong {
+            font-size: 13px;
+        }
+
+        /* =====================================================
+           FLEET
+        ===================================================== */
+
+        .fc-fleet {
+            padding-top: 22px;
+
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .fc-fleet-row {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr 1.5fr;
+
+            gap: 15px;
+
+            padding: 14px 0;
+
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .fc-fleet-row:last-child {
+            border-bottom: none;
+        }
+
+        .fc-fleet-row span {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+
+            margin-bottom: 5px;
+        }
+
+        .fc-fleet-row strong {
+            font-size: 13px;
+        }
+
+        /* =====================================================
+           ALTERNATIVES
+        ===================================================== */
+
+        .fc-alternatives {
+            margin-bottom: 30px;
+        }
+
+        .fc-alternatives-heading {
+            margin-bottom: 18px;
+        }
+
+        .fc-alternatives-heading h3 {
+            font-size: 22px;
+            letter-spacing: -0.5px;
+        }
+
+        .fc-alternatives-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(250px, 1fr));
+
+            gap: 14px;
+        }
+
+        .fc-alternative-card {
+            background: #ffffff;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 12px;
+
+            padding: 19px;
+        }
+
+        .fc-alternative-top {
+            display: flex;
+            justify-content: space-between;
+
+            margin-bottom: 12px;
+        }
+
+        .fc-alternative-top span {
+            color: #6b7280;
+            font-size: 11px;
+        }
+
+        .fc-alternative-top strong {
+            font-size: 12px;
+        }
+
+        .fc-alternative-card h4 {
+            font-size: 18px;
+            margin-bottom: 17px;
+        }
+
+        .fc-alternative-metrics {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 8px;
+        }
+
+        .fc-alternative-metrics div {
+            padding-top: 10px;
+
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .fc-alternative-metrics span {
+            display: block;
+
+            color: #9ca3af;
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+
+            margin-bottom: 4px;
+        }
+
+        .fc-alternative-metrics strong {
+            font-size: 11px;
+        }
+
+        /* =====================================================
+           INFEASIBLE
+        ===================================================== */
+
+        .fc-infeasible {
+            padding: 20px;
+
+            border: 1px solid #fecaca;
+
+            background: #fffafa;
+
+            border-radius: 12px;
+        }
+
+        .fc-infeasible-item {
+            padding: 14px 0;
+
+            border-bottom: 1px solid #fee2e2;
+        }
+
+        .fc-infeasible-item:last-child {
+            border-bottom: none;
+        }
+
+        .fc-infeasible-item > strong {
+            color: #991b1b;
+
+            font-size: 14px;
+        }
+
+        .fc-infeasible-item ul {
+            margin-top: 7px;
+            padding-left: 20px;
+        }
+
+        .fc-infeasible-item li {
+            color: #7f1d1d;
+
+            font-size: 12px;
+
+            margin-bottom: 4px;
+
+            line-height: 1.5;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .fc-form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .fc-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .fc-optimal-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .fc-optimal-metric:nth-child(3n) {
+                border-right: 1px solid #e5e7eb;
+            }
+
+            .fc-optimal-metric:nth-child(2n) {
+                border-right: none;
+            }
+
+            .fc-risk-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .wrap {
+                width: min(100% - 24px, 1180px);
+            }
+
+            .forecast-page {
+                padding-top: 35px;
+            }
+
+            .fc-header h1 {
+                font-size: 32px;
+            }
+
+            .fc-form-card {
+                padding: 20px;
+            }
+
+            .fc-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .fc-section-heading {
+                align-items: flex-start;
+            }
+
+            .fc-live-indicator {
+                margin-top: 7px;
+            }
+
+            .fc-results-header,
+            .fc-recommendation-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .fc-model-badge,
+            .fc-score-badge {
+                align-items: flex-start;
+            }
+
+            .fc-chart-card {
+                padding: 18px;
+            }
+
+            .fc-chart-top {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .fc-chart-range {
+                align-items: flex-start;
+            }
+
+            .fc-chart svg {
+                height: 250px;
+            }
+
+            .fc-optimal-card {
+                padding: 20px;
+            }
+
+            .fc-optimal-top {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .fc-route {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .fc-route-arrow {
+                padding: 0;
+                transform: rotate(90deg);
+                text-align: center;
+            }
+
+            .fc-optimal-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .fc-optimal-metric,
+            .fc-optimal-metric:nth-child(2n),
+            .fc-optimal-metric:nth-child(3n) {
+                border-right: none;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .fc-optimal-metric:last-child {
+                border-bottom: none;
+            }
+
+            .fc-risk-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .fc-fleet-row {
+                grid-template-columns: 1fr;
+            }
+
+            .fc-alternative-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     TOP BAR
+========================================================= -->
+
+<header class="fc-topbar">
+
+    <div class="wrap">
+
+        <div class="fc-logo">
+
+            <svg viewBox="0 0 24 24" fill="none">
+
+                <path
+                    d="M3 12 L21 12 M12 3 L12 21 M6 6 L18 18 M18 6 L6 18"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    opacity=".4"
+                />
+
+                <circle
+                    cx="12"
+                    cy="12"
+                    r="3"
+                    fill="currentColor"
+                />
+
+            </svg>
+
+            Voyage<span>X</span>
+
+        </div>
+
+        <a href="/" class="back-home">
+
+            <svg viewBox="0 0 24 24" fill="none">
+
+                <path
+                    d="M15 18l-6-6 6-6"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+
+            </svg>
+
+            Back to Home
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =========================================================
+     MAIN
+========================================================= -->
+
+<main class="forecast-page">
+
+<div class="wrap">
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<section class="fc-header">
+
+    <p class="fc-kicker">
+        INTELLIGENT FREIGHT FORECASTING
+    </p>
+
+    <h1>
+        Freight Rate Forecast
+    </h1>
+
+    <p class="fc-description">
+        Estimate future freight rates and discover the
+        optimal vessel solution for your shipment.
+    </p>
+
+</section>
+
+
+<!-- =========================================================
+     FORM
+========================================================= -->
+
+<section class="fc-form-card">
+
+    <div class="fc-section-heading">
+
+        <div>
+
+            <span class="fc-section-number">
+                01
+            </span>
+
+            <h2>
+                Shipment Details
+            </h2>
+
+        </div>
+
+        <span class="fc-live-indicator">
+
+            <span></span>
+
+            LIVE MODEL
+
+        </span>
+
+    </div>
+
+
+    <form id="forecastForm">
+
+        <div class="fc-form-grid">
+
+
+            <!-- ORIGIN -->
+
+            <label class="fc-field">
+
+                <span>
+                    Origin Port
+                </span>
+
+                <select
+                    id="origin_port"
+                    name="origin_port"
+                    required
+                ></select>
+
+            </label>
+
+
+            <!-- DESTINATION -->
+
+            <label class="fc-field">
+
+                <span>
+                    Destination Port
+                </span>
+
+                <select
+                    id="destination_port"
+                    name="destination_port"
+                    required
+                ></select>
+
+            </label>
+
+
+            <!-- CARGO -->
+
+            <label class="fc-field">
+
+                <span>
+                    Cargo Type
+                </span>
+
+                <select
+                    id="cargo_type"
+                    name="cargo_type"
+                    required
+                ></select>
+
+            </label>
+
+
+            <!-- QUANTITY -->
+
+            <label class="fc-field">
+
+                <span>
+                    Cargo Quantity (tonnes)
+                </span>
+
+                <input
+                    type="number"
+                    id="cargo_quantity"
+                    name="cargo_quantity"
+                    min="1"
+                    step="1"
+                    value="50000"
+                    required
+                >
+
+            </label>
+
+
+            <!-- START DATE -->
+
+            <label class="fc-field">
+
+                <span>
+                    Shipping Start
+                </span>
+
+                <input
+                    type="date"
+                    id="shipping_start"
+                    name="shipping_start"
+                    value="2027-01-01"
+                    required
+                >
+
+            </label>
+
+
+            <!-- END DATE -->
+
+            <label class="fc-field">
+
+                <span>
+                    Shipping End
+                </span>
+
+                <input
+                    type="date"
+                    id="shipping_end"
+                    name="shipping_end"
+                    value="2027-03-01"
+                    required
+                >
+
+            </label>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        <div
+            id="errorBox"
+            class="fc-error"
+            style="display:none;"
+        >
+
+            <strong>
+                Forecast error
+            </strong>
+
+            <span id="errorMessage"></span>
+
+        </div>
+
+
+        <!-- BUTTON -->
+
+        <div class="fc-form-actions">
+
+            <button
+                type="submit"
+                class="fc-submit"
+                id="submitButton"
+            >
+
+                <span id="buttonText">
+                    Generate Forecast
+                </span>
+
+                <span id="buttonArrow">
+                    →
+                </span>
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- =========================================================
+     EMPTY STATE
+========================================================= -->
+
+<section
+    class="fc-empty-state"
+    id="emptyState"
+>
+
+    <div class="fc-empty-icon">
+
+        <svg
+            viewBox="0 0 48 48"
+            fill="none"
+        >
+
+            <path
+                d="M7 38V27M17 38V19M27 38V24M37 38V10"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+
+            <path
+                d="M6 12L16 20L26 15L38 7"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+
+        </svg>
+
+    </div>
+
+    <h2>
+        Ready to forecast
+    </h2>
+
+    <p>
+        Enter your shipment details above to generate
+        the projected freight-rate curve and optimal
+        shipping solution.
+    </p>
+
+</section>
+
+
+<!-- =========================================================
+     LOADING
+========================================================= -->
+
+<section
+    class="fc-loading-state"
+    id="loadingState"
+    style="display:none;"
+>
+
+    <div class="fc-loading-line"></div>
+
+    <p>
+        Running freight-rate forecast and
+        evaluating vessel options...
+    </p>
+
+</section>
+
+
+<!-- =========================================================
+     FORECAST RESULTS
+========================================================= -->
+
+<section
+    id="forecastResults"
+    style="display:none;"
+>
+
+
+    <!-- RESULTS HEADER -->
+
+    <section class="fc-results-header">
+
+        <div>
+
+            <p class="fc-kicker">
+                FORECAST OUTPUT
+            </p>
+
+            <h2>
+                Freight Rate Forecast
+            </h2>
+
+            <p id="forecastRoute">
+                —
+            </p>
+
+        </div>
+
+        <div class="fc-model-badge">
+
+            <span>
+                MODEL
+            </span>
+
+            <strong id="modelName">
+                —
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- CHART -->
+
+    <section class="fc-chart-card">
+
+        <div class="fc-chart-top">
+
+            <div>
+
+                <span class="fc-chart-label">
+                    PREDICTED FREIGHT RATE
+                </span>
+
+                <div class="fc-chart-value">
+
+                    $
+                    <span id="firstForecastRate">
+                        —
+                    </span>
+
+                    <small>
+                        /ton
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="fc-chart-range"
+                id="chartRange"
+                style="display:none;"
+            >
+
+                <span>
+                    FORECAST RANGE
+                </span>
+
+                <strong id="rangeValue">
+                    —
+                </strong>
+
+                <small>
+                    USD per tonne
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="fc-chart">
+
+            <svg
+                id="forecastChart"
+                viewBox="0 0 900 330"
+                preserveAspectRatio="none"
+            >
+
+                <line
+                    x1="65"
+                    y1="35"
+                    x2="65"
+                    y2="270"
+                    class="fc-grid-line"
+                />
+
+                <line
+                    x1="65"
+                    y1="270"
+                    x2="870"
+                    y2="270"
+                    class="fc-grid-line"
+                />
+
+                <line
+                    x1="65"
+                    y1="152"
+                    x2="870"
+                    y2="152"
+                    class="fc-grid-line"
+                />
+
+                <line
+                    x1="65"
+                    y1="35"
+                    x2="870"
+                    y2="35"
+                    class="fc-grid-line"
+                />
+
+            </svg>
+
+            <div
+                class="fc-chart-x-axis"
+                id="chartXAxis"
+            ></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FORECAST CARDS -->
+
+    <section
+        class="fc-forecast-grid"
+        id="forecastCards"
+    ></section>
+
+
+    <!-- FORECAST INFO -->
+
+    <section class="fc-info-grid">
+
+        <div class="fc-info-card">
+
+            <span>
+                FORECAST PERIOD
+            </span>
+
+            <strong id="forecastPeriod">
+                —
+            </strong>
+
+        </div>
+
+
+        <div class="fc-info-card">
+
+            <span>
+                MODEL
+            </span>
+
+            <strong id="forecastModel">
+                —
+            </strong>
+
+        </div>
+
+
+        <div class="fc-info-card">
+
+            <span>
+                AS OF
+            </span>
+
+            <strong id="forecastAsOf">
+                —
+            </strong>
+
+        </div>
+
+    </section>
+
+</section>
+
+
+<!-- =========================================================
+     RECOMMENDATION
+========================================================= -->
+
+<section
+    class="fc-recommendation"
+    id="recommendationSection"
+    style="display:none;"
+>
+
+
+    <!-- RECOMMENDATION HEADER -->
+
+    <div class="fc-recommendation-header">
+
+        <div>
+
+            <p class="fc-kicker">
+                OPTIMIZATION OUTPUT
+            </p>
+
+            <h2>
+                Optimal Solution
+            </h2>
+
+            <p>
+                Best vessel and charter option
+                for your shipment.
+            </p>
+
+        </div>
+
+        <div class="fc-score-badge">
+
+            <span>
+                OVERALL SCORE
+            </span>
+
+            <strong id="overallScore">
+                —
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- OPTIMAL CARD -->
+
+    <div class="fc-optimal-card">
+
+
+        <!-- TOP -->
+
+        <div class="fc-optimal-top">
+
+            <div>
+
+                <span class="fc-optimal-label">
+                    RECOMMENDED CHARTER WINDOW
+                </span>
+
+                <h3 id="charterWindow">
+                    —
+                </h3>
+
+            </div>
+
+            <div class="fc-risk-pill">
+
+                <span></span>
+
+                <span id="overallRisk">
+                    UNKNOWN
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ROUTE -->
+
+        <div class="fc-route">
+
+            <div>
+
+                <span>
+                    ORIGIN
+                </span>
+
+                <strong id="recommendationOrigin">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="fc-route-arrow">
+                →
+            </div>
+
+
+            <div>
+
+                <span>
+                    DESTINATION
+                </span>
+
+                <strong id="recommendationDestination">
+                    —
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- METRICS -->
+
+        <div
+            class="fc-optimal-metrics"
+            id="optimalMetrics"
+        >
+
+            <div class="fc-optimal-metric">
+
+                <span>
+                    VESSEL TYPE
+                </span>
+
+                <strong id="vesselType">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="fc-optimal-metric">
+
+                <span>
+                    FREIGHT RATE
+                </span>
+
+                <strong>
+                    $
+                    <span id="optimalFreight">
+                        —
+                    </span>
+
+                    <small>
+                        /ton
+                    </small>
+                </strong>
+
+            </div>
+
+
+            <div class="fc-optimal-metric">
+
+                <span>
+                    TRANSIT TIME
+                </span>
+
+                <strong>
+
+                    <span id="transitTime">
+                        —
+                    </span>
+
+                    <small>
+                        days
+                    </small>
+
+                </strong>
+
+            </div>
+
+
+            <div class="fc-optimal-metric">
+
+                <span>
+                    VOYAGE COST
+                </span>
+
+                <strong id="voyageCost">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="fc-optimal-metric">
+
+                <span>
+                    CAPACITY UTILISATION
+                </span>
+
+                <strong>
+
+                    <span id="capacityUtilisation">
+                        —
+                    </span>
+
+                    %
+                </strong>
+
+            </div>
+
+
+            <div class="fc-optimal-metric">
+
+                <span>
+                    WEATHER RISK
+                </span>
+
+                <strong id="weatherRisk">
+                    —
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- WHY THIS OPTION -->
+
+        <div
+            class="fc-reasons"
+            id="reasonsSection"
+            style="display:none;"
+        >
+
+            <div class="fc-reasons-heading">
+                WHY THIS OPTION?
+            </div>
+
+            <div
+                class="fc-reasons-list"
+                id="reasonsList"
+            ></div>
+
+        </div>
+
+
+        <!-- RISK BREAKDOWN -->
+
+        <div
+            class="fc-risk-breakdown"
+            id="riskBreakdown"
+            style="display:none;"
+        >
+
+            <div class="fc-reasons-heading">
+                RISK BREAKDOWN
+            </div>
+
+            <div class="fc-risk-grid">
+
+                <div>
+
+                    <span>
+                        MARKET
+                    </span>
+
+                    <strong id="marketRisk">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        PORT
+                    </span>
+
+                    <strong id="portRisk">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        WEATHER
+                    </span>
+
+                    <strong id="breakdownWeatherRisk">
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        OPERATIONS
+                    </span>
+
+                    <strong id="operationalRisk">
+                        —
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FLEET -->
+
+        <div
+            class="fc-fleet"
+            id="fleetSection"
+            style="display:none;"
+        >
+
+            <div class="fc-reasons-heading">
+                FLEET REQUIREMENT
+            </div>
+
+            <div id="fleetList"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ALTERNATIVES
+    ===================================================== -->
+
+    <div
+        class="fc-alternatives"
+        id="alternativesSection"
+        style="display:none;"
+    >
+
+        <div class="fc-alternatives-heading">
+
+            <p class="fc-kicker">
+                COMPARISON
+            </p>
+
+            <h3>
+                Alternative Options
+            </h3>
+
+        </div>
+
+        <div
+            class="fc-alternatives-grid"
+            id="alternativesGrid"
+        ></div>
+
+    </div>
+
+
+    <!-- =====================================================
+         INFEASIBLE
+    ===================================================== -->
+
+    <div
+        class="fc-infeasible"
+        id="infeasibleSection"
+        style="display:none;"
+    >
+
+        <div class="fc-reasons-heading">
+            INFEASIBLE VESSEL OPTIONS
+        </div>
+
+        <div id="infeasibleList"></div>
+
+    </div>
+
+
+</section>
+
+
+<!-- =========================================================
+     NO RECOMMENDATION
+========================================================= -->
+
+<section
+    class="fc-empty-state"
+    id="noRecommendation"
+    style="display:none;"
+>
+
+    <div class="fc-empty-icon">
+        !
+    </div>
+
+    <h2>
+        No feasible solution found
+    </h2>
+
+    <p>
+        The forecasting model completed successfully,
+        but no vessel/date combination was feasible
+        for this shipment.
+    </p>
+
+</section>
+
+
+</div>
+
+</main>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+    /*
+     * =========================================================
+     * API
+     * =========================================================
+     */
+
+    const API_BASE_URL = "http://127.0.0.1:8000";
+
+
+    /*
+     * =========================================================
+     * DATA
+     * =========================================================
+     */
+
+    const PORTS = [
+        "Dhamra",
+        "Gangavaram",
+        "Gopalpur",
+        "Haldia",
+        "Paradip",
+        "Sagar-Sandheads",
+        "Vizag"
+    ];
+
+    const ORIGIN_PORTS = [
+        "Newcastle",
+        "Beira",
+        ...PORTS
+    ];
+
+    const CARGO_TYPES = [
+        "Coal",
+        "Grain",
+        "Iron Ore",
+        "Limestone",
+        "Petroleum Coke"
+    ];
+
+
+    /*
+     * =========================================================
+     * ELEMENTS
+     * =========================================================
+     */
+
+    const form = document.getElementById("forecastForm");
+
+    const originSelect =
+        document.getElementById("origin_port");
+
+    const destinationSelect =
+        document.getElementById("destination_port");
+
+    const cargoSelect =
+        document.getElementById("cargo_type");
+
+    const quantityInput =
+        document.getElementById("cargo_quantity");
+
+    const startInput =
+        document.getElementById("shipping_start");
+
+    const endInput =
+        document.getElementById("shipping_end");
+
+    const submitButton =
+        document.getElementById("submitButton");
+
+    const buttonText =
+        document.getElementById("buttonText");
+
+    const buttonArrow =
+        document.getElementById("buttonArrow");
+
+    const errorBox =
+        document.getElementById("errorBox");
+
+    const errorMessage =
+        document.getElementById("errorMessage");
+
+    const emptyState =
+        document.getElementById("emptyState");
+
+    const loadingState =
+        document.getElementById("loadingState");
+
+    const forecastResults =
+        document.getElementById("forecastResults");
+
+    const recommendationSection =
+        document.getElementById("recommendationSection");
+
+    const noRecommendation =
+        document.getElementById("noRecommendation");
+
+
+    /*
+     * =========================================================
+     * POPULATE SELECTS
+     * =========================================================
+     */
+
+    function populateSelect(selectElement, values) {
+
+        selectElement.innerHTML = "";
+
+        values.forEach(value => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = value;
+            option.textContent = value;
+
+            selectElement.appendChild(option);
+
+        });
+
+    }
+
+    populateSelect(originSelect, ORIGIN_PORTS);
+    populateSelect(destinationSelect, PORTS);
+    populateSelect(cargoSelect, CARGO_TYPES);
+
+
+    /*
+     * =========================================================
+     * DEFAULT VALUES
+     * =========================================================
+     */
+
+    originSelect.value = "Newcastle";
+    destinationSelect.value = "Paradip";
+    cargoSelect.value = "Coal";
+
+
+    /*
+     * =========================================================
+     * DATE FORMATTERS
+     * =========================================================
+     */
+
+    function formatMonth(dateString) {
+
+        if (!dateString) {
+            return "—";
+        }
+
+        const date =
+            new Date(`${dateString}T00:00:00`);
+
+        return date.toLocaleDateString(
+            "en-US",
+            {
+                month: "short",
+                year: "numeric"
+            }
+        );
+
+    }
+
+
+    function formatDate(dateString) {
+
+        if (!dateString) {
+            return "—";
+        }
+
+        const date =
+            new Date(`${dateString}T00:00:00`);
+
+        return date.toLocaleDateString(
+            "en-US",
+            {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * NUMBER FORMATTERS
+     * =========================================================
+     */
+
+    function number(value, decimals = 2) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            Number.isNaN(Number(value))
+        ) {
+            return "—";
+        }
+
+        return Number(value).toFixed(decimals);
+
+    }
+
+
+    function money(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            Number.isNaN(Number(value))
+        ) {
+            return "—";
+        }
+
+        return "$" +
+            Number(value).toLocaleString(
+                "en-US",
+                {
+                    maximumFractionDigits: 0
+                }
+            );
+
+    }
+
+
+    /*
+     * =========================================================
+     * ERROR HANDLING
+     * =========================================================
+     */
+
+    function showError(message) {
+
+        errorMessage.textContent = message;
+
+        errorBox.style.display = "flex";
+
+    }
+
+
+    function hideError() {
+
+        errorBox.style.display = "none";
+
+        errorMessage.textContent = "";
+
+    }
+
+
+    /*
+     * =========================================================
+     * LOADING STATE
+     * =========================================================
+     */
+
+    function setLoading(isLoading) {
+
+        if (isLoading) {
+
+            submitButton.disabled = true;
+
+            buttonText.innerHTML =
+                `<span class="fc-spinner"></span>
+                 Generating Results...`;
+
+            buttonArrow.style.display = "none";
+
+            loadingState.style.display = "block";
+
+            emptyState.style.display = "none";
+
+            forecastResults.style.display = "none";
+
+            recommendationSection.style.display =
+                "none";
+
+            noRecommendation.style.display =
+                "none";
+
+        } else {
+
+            submitButton.disabled = false;
+
+            buttonText.textContent =
+                "Generate Forecast";
+
+            buttonArrow.style.display = "inline";
+
+            loadingState.style.display = "none";
+
+        }
+
+    }
+
+
+    /*
+     * =========================================================
+     * BUILD CHART POINTS
+     * =========================================================
+     */
+
+    function getChartPoints(forecasts) {
+
+        if (!forecasts || !forecasts.length) {
+            return [];
+        }
+
+        const width = 900;
+        const height = 330;
+
+        const paddingLeft = 65;
+        const paddingRight = 30;
+        const paddingTop = 35;
+        const paddingBottom = 60;
+
+        const chartWidth =
+            width -
+            paddingLeft -
+            paddingRight;
+
+        const chartHeight =
+            height -
+            paddingTop -
+            paddingBottom;
+
+        const values =
+            forecasts.map(
+                item =>
+                    Number(
+                        item.predicted_freight_rate_usd_per_ton
+                    )
+            );
+
+        const minValue =
+            Math.min(...values);
+
+        const maxValue =
+            Math.max(...values);
+
+        const range =
+            maxValue - minValue || 1;
+
+        return forecasts.map(
+            (item, index) => {
+
+                const x =
+                    forecasts.length === 1
+                        ? paddingLeft +
+                          chartWidth / 2
+                        : paddingLeft +
+                          (index /
+                          (forecasts.length - 1)) *
+                          chartWidth;
+
+                const y =
+                    paddingTop +
+                    chartHeight -
+                    (
+                        (
+                            Number(
+                                item.predicted_freight_rate_usd_per_ton
+                            ) -
+                            minValue
+                        ) /
+                        range
+                    ) *
+                    chartHeight;
+
+                return {
+                    x,
+                    y
+                };
+
+            }
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER CHART
+     * =========================================================
+     */
+
+    function renderChart(forecasts) {
+
+        const svg =
+            document.getElementById(
+                "forecastChart"
+            );
+
+        const xAxis =
+            document.getElementById(
+                "chartXAxis"
+            );
+
+        /*
+         * Remove previous line and dots.
+         */
+
+        svg
+            .querySelectorAll(
+                ".dynamic-chart"
+            )
+            .forEach(
+                element => element.remove()
+            );
+
+        xAxis.innerHTML = "";
+
+        if (!forecasts.length) {
+            return;
+        }
+
+        const points =
+            getChartPoints(forecasts);
+
+
+        /*
+         * POLYLINE
+         */
+
+        if (points.length) {
+
+            const polyline =
+                document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "polyline"
+                );
+
+            polyline.setAttribute(
+                "points",
+                points
+                    .map(point =>
+                        `${point.x},${point.y}`
+                    )
+                    .join(" ")
+            );
+
+            polyline.setAttribute(
+                "fill",
+                "none"
+            );
+
+            polyline.setAttribute(
+                "class",
+                "fc-chart-line dynamic-chart"
+            );
+
+            svg.appendChild(polyline);
+
+        }
+
+
+        /*
+         * DOTS
+         */
+
+        points.forEach(
+            (point, index) => {
+
+                const circle =
+                    document.createElementNS(
+                        "http://www.w3.org/2000/svg",
+                        "circle"
+                    );
+
+                circle.setAttribute(
+                    "cx",
+                    point.x
+                );
+
+                circle.setAttribute(
+                    "cy",
+                    point.y
+                );
+
+                circle.setAttribute(
+                    "r",
+                    "6"
+                );
+
+                circle.setAttribute(
+                    "class",
+                    "fc-chart-dot dynamic-chart"
+                );
+
+                svg.appendChild(circle);
+
+            }
+        );
+
+
+        /*
+         * X AXIS
+         */
+
+        forecasts.forEach(item => {
+
+            const span =
+                document.createElement("span");
+
+            span.textContent =
+                formatMonth(
+                    item.forecast_date
+                );
+
+            xAxis.appendChild(span);
+
+        });
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER FORECAST CARDS
+     * =========================================================
+     */
+
+    function renderForecastCards(forecasts) {
+
+        const container =
+            document.getElementById(
+                "forecastCards"
+            );
+
+        container.innerHTML = "";
+
+        forecasts.forEach(
+            (item, index) => {
+
+                const rate =
+                    Number(
+                        item.predicted_freight_rate_usd_per_ton
+                    );
+
+                const uncertainty =
+                    Number(
+                        item.forecast_uncertainty_std_usd_per_ton ??
+                        0
+                    );
+
+
+                const card =
+                    document.createElement(
+                        "article"
+                    );
+
+                card.className =
+                    "fc-forecast-card" +
+                    (
+                        index === 0
+                            ? " fc-forecast-card-active"
+                            : ""
+                    );
+
+
+                card.innerHTML = `
+
+                    <div class="fc-card-date">
+                        ${formatMonth(
+                            item.forecast_date
+                        )}
+                    </div>
+
+                    <div class="fc-card-rate">
+                        $${rate.toFixed(2)}
+                        <small>/ton</small>
+                    </div>
+
+                    <div class="fc-card-uncertainty">
+
+                        <span>
+                            UNCERTAINTY
+                        </span>
+
+                        ± $${uncertainty.toFixed(3)}
+
+                    </div>
+
+                    <div class="fc-card-date-full">
+
+                        Forecast date:
+                        ${formatDate(
+                            item.forecast_date
+                        )}
+
+                    </div>
+
+                `;
+
+                container.appendChild(card);
+
+            }
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER FORECAST
+     * =========================================================
+     */
+
+    function renderForecast(forecast) {
+
+        if (!forecast) {
+            return;
+        }
+
+        const forecasts =
+            forecast.forecasts || [];
+
+
+        /*
+         * Header
+         */
+
+        const summary =
+            forecast.request_summary || {};
+
+        document.getElementById(
+            "forecastRoute"
+        ).textContent =
+            `${summary.origin_port || "—"}
+             → ${summary.destination_port || "—"}
+             · ${summary.cargo_type || "—"}`;
+
+
+        /*
+         * Model
+         */
+
+        document.getElementById(
+            "modelName"
+        ).textContent =
+            forecast.model_name || "—";
+
+        document.getElementById(
+            "forecastModel"
+        ).textContent =
+            forecast.model_name || "—";
+
+
+        /*
+         * First rate
+         */
+
+        if (forecasts.length) {
+
+            document.getElementById(
+                "firstForecastRate"
+            ).textContent =
+                Number(
+                    forecasts[0]
+                        .predicted_freight_rate_usd_per_ton
+                ).toFixed(2);
+
+        }
+
+
+        /*
+         * Range
+         */
+
+        if (forecasts.length) {
+
+            const values =
+                forecasts.map(
+                    item =>
+                        Number(
+                            item.predicted_freight_rate_usd_per_ton
+                        )
+                );
+
+            const min =
+                Math.min(...values);
+
+            const max =
+                Math.max(...values);
+
+            document.getElementById(
+                "chartRange"
+            ).style.display = "flex";
+
+            document.getElementById(
+                "rangeValue"
+            ).textContent =
+                `$${min.toFixed(2)}
+                 – $${max.toFixed(2)}`;
+
+        }
+
+
+        /*
+         * Chart
+         */
+
+        renderChart(forecasts);
+
+
+        /*
+         * Cards
+         */
+
+        renderForecastCards(forecasts);
+
+
+        /*
+         * Info
+         */
+
+        document.getElementById(
+            "forecastPeriod"
+        ).textContent =
+            summary.shipping_window || "—";
+
+        document.getElementById(
+            "forecastAsOf"
+        ).textContent =
+            forecast.as_of_date
+                ? formatDate(
+                    forecast.as_of_date
+                )
+                : "—";
+
+
+        /*
+         * Show
+         */
+
+        forecastResults.style.display =
+            "block";
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER REASONS
+     * =========================================================
+     */
+
+    function renderReasons(reasons) {
+
+        const section =
+            document.getElementById(
+                "reasonsSection"
+            );
+
+        const list =
+            document.getElementById(
+                "reasonsList"
+            );
+
+        list.innerHTML = "";
+
+        if (
+            !Array.isArray(reasons) ||
+            !reasons.length
+        ) {
+
+            section.style.display = "none";
+
+            return;
+
+        }
+
+        section.style.display = "block";
+
+
+        reasons.forEach(reason => {
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+            item.className =
+                "fc-reason";
+
+            item.innerHTML = `
+
+                <span>
+                    ✓
+                </span>
+
+                <p>
+                    ${escapeHtml(reason)}
+                </p>
+
+            `;
+
+            list.appendChild(item);
+
+        });
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER RISK BREAKDOWN
+     * =========================================================
+     */
+
+    function renderRiskBreakdown(risk) {
+
+        const section =
+            document.getElementById(
+                "riskBreakdown"
+            );
+
+        if (!risk) {
+
+            section.style.display =
+                "none";
+
+            return;
+
+        }
+
+        section.style.display =
+            "block";
+
+
+        document.getElementById(
+            "marketRisk"
+        ).textContent =
+            risk.market_risk || "—";
+
+
+        document.getElementById(
+            "portRisk"
+        ).textContent =
+            risk.port_risk || "—";
+
+
+        document.getElementById(
+            "breakdownWeatherRisk"
+        ).textContent =
+            risk.weather_risk || "—";
+
+
+        document.getElementById(
+            "operationalRisk"
+        ).textContent =
+            risk.operational_risk || "—";
+
+
+        document.getElementById(
+            "weatherRisk"
+        ).textContent =
+            risk.weather_risk || "—";
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER FLEET
+     * =========================================================
+     */
+
+    function renderFleet(fleet) {
+
+        const section =
+            document.getElementById(
+                "fleetSection"
+            );
+
+        const list =
+            document.getElementById(
+                "fleetList"
+            );
+
+        list.innerHTML = "";
+
+        if (
+            !Array.isArray(fleet) ||
+            !fleet.length
+        ) {
+
+            section.style.display =
+                "none";
+
+            return;
+
+        }
+
+        section.style.display =
+            "block";
+
+
+        fleet.forEach(item => {
+
+            const row =
+                document.createElement(
+                    "div"
+                );
+
+            row.className =
+                "fc-fleet-row";
+
+
+            let cargoPerVessel = "—";
+
+            if (
+                Array.isArray(
+                    item.cargo_per_vessel_tonnes
+                )
+            ) {
+
+                cargoPerVessel =
+                    item
+                        .cargo_per_vessel_tonnes
+                        .map(
+                            value =>
+                                `${Number(
+                                    value
+                                ).toLocaleString(
+                                    "en-US"
+                                )} t`
+                        )
+                        .join(" · ");
+
+            }
+
+
+            row.innerHTML = `
+
+                <div>
+
+                    <span>
+                        VESSEL TYPE
+                    </span>
+
+                    <strong>
+                        ${escapeHtml(
+                            item.vessel_type || "—"
+                        )}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        VESSEL COUNT
+                    </span>
+
+                    <strong>
+                        ${item.vessel_count ?? "—"}
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        CARGO / VESSEL
+                    </span>
+
+                    <strong>
+                        ${escapeHtml(
+                            cargoPerVessel
+                        )}
+                    </strong>
+
+                </div>
+
+            `;
+
+            list.appendChild(row);
+
+        });
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER ALTERNATIVES
+     * =========================================================
+     */
+
+    function renderAlternatives(alternatives) {
+
+        const section =
+            document.getElementById(
+                "alternativesSection"
+            );
+
+        const grid =
+            document.getElementById(
+                "alternativesGrid"
+            );
+
+        grid.innerHTML = "";
+
+        if (
+            !Array.isArray(alternatives) ||
+            !alternatives.length
+        ) {
+
+            section.style.display =
+                "none";
+
+            return;
+
+        }
+
+        section.style.display =
+            "block";
+
+
+        alternatives.forEach(
+            alternative => {
+
+                const card =
+                    document.createElement(
+                        "article"
+                    );
+
+                card.className =
+                    "fc-alternative-card";
+
+
+                card.innerHTML = `
+
+                    <div class="fc-alternative-top">
+
+                        <span>
+                            ${escapeHtml(
+                                alternative.charter_window ||
+                                "—"
+                            )}
+                        </span>
+
+                        <strong>
+                            ${number(
+                                alternative.overall_score
+                            )}
+                        </strong>
+
+                    </div>
+
+
+                    <h4>
+                        ${escapeHtml(
+                            alternative.vessel_type ||
+                            "—"
+                        )}
+                    </h4>
+
+
+                    <div class="fc-alternative-metrics">
+
+                        <div>
+
+                            <span>
+                                FREIGHT
+                            </span>
+
+                            <strong>
+                                $${number(
+                                    alternative.predicted_freight_rate_usd_per_ton
+                                )}/ton
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                VOYAGE COST
+                            </span>
+
+                            <strong>
+                                ${money(
+                                    alternative.total_estimated_voyage_cost_usd
+                                )}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                RISK
+                            </span>
+
+                            <strong>
+                                ${escapeHtml(
+                                    alternative.overall_risk ||
+                                    "—"
+                                )}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+                grid.appendChild(card);
+
+            }
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER INFEASIBLE
+     * =========================================================
+     */
+
+    function renderInfeasible(items) {
+
+        const section =
+            document.getElementById(
+                "infeasibleSection"
+            );
+
+        const list =
+            document.getElementById(
+                "infeasibleList"
+            );
+
+        list.innerHTML = "";
+
+        if (
+            !Array.isArray(items) ||
+            !items.length
+        ) {
+
+            section.style.display =
+                "none";
+
+            return;
+
+        }
+
+        section.style.display =
+            "block";
+
+
+        items.forEach(item => {
+
+            const container =
+                document.createElement(
+                    "div"
+                );
+
+            container.className =
+                "fc-infeasible-item";
+
+
+            let reasonsHtml = "";
+
+            if (
+                Array.isArray(item.reasons)
+            ) {
+
+                reasonsHtml = `
+
+                    <ul>
+
+                        ${item.reasons
+                            .map(
+                                reason =>
+                                    `<li>
+                                        ${escapeHtml(
+                                            reason
+                                        )}
+                                    </li>`
+                            )
+                            .join("")
+                        }
+
+                    </ul>
+
+                `;
+
+            }
+
+
+            container.innerHTML = `
+
+                <strong>
+                    ${escapeHtml(
+                        item.vessel_type ||
+                        "Unknown vessel"
+                    )}
+                </strong>
+
+                ${reasonsHtml}
+
+            `;
+
+            list.appendChild(container);
+
+        });
+
+    }
+
+
+    /*
+     * =========================================================
+     * RENDER RECOMMENDATION
+     * =========================================================
+     */
+
+    function renderRecommendation(recommendation) {
+
+        if (!recommendation) {
+            return;
+        }
+
+        const optimal =
+            recommendation.recommended;
+
+
+        /*
+         * No feasible solution
+         */
+
+        if (!optimal) {
+
+            recommendationSection.style.display =
+                "none";
+
+            noRecommendation.style.display =
+                "block";
+
+            return;
+
+        }
+
+
+        /*
+         * Hide no recommendation
+         */
+
+        noRecommendation.style.display =
+            "none";
+
+        recommendationSection.style.display =
+            "block";
+
+
+        /*
+         * Score
+         */
+
+        document.getElementById(
+            "overallScore"
+        ).textContent =
+            number(
+                optimal.overall_score
+            );
+
+
+        /*
+         * Charter
+         */
+
+        document.getElementById(
+            "charterWindow"
+        ).textContent =
+            optimal.charter_window || "—";
+
+
+        /*
+         * Risk
+         */
+
+        document.getElementById(
+            "overallRisk"
+        ).textContent =
+            optimal.overall_risk ||
+            "UNKNOWN";
+
+
+        /*
+         * Route
+         */
+
+        const summary =
+            recommendation.request_summary ||
+            {};
+
+        document.getElementById(
+            "recommendationOrigin"
+        ).textContent =
+            summary.origin_port ||
+            originSelect.value ||
+            "—";
+
+
+        document.getElementById(
+            "recommendationDestination"
+        ).textContent =
+            summary.destination_port ||
+            destinationSelect.value ||
+            "—";
+
+
+        /*
+         * Metrics
+         */
+
+        document.getElementById(
+            "vesselType"
+        ).textContent =
+            optimal.vessel_type || "—";
+
+
+        document.getElementById(
+            "optimalFreight"
+        ).textContent =
+            number(
+                optimal.predicted_freight_rate_usd_per_ton
+            );
+
+
+        document.getElementById(
+            "transitTime"
+        ).textContent =
+            number(
+                optimal.expected_transit_days
+            );
+
+
+        document.getElementById(
+            "voyageCost"
+        ).textContent =
+            money(
+                optimal.total_estimated_voyage_cost_usd
+            );
+
+
+        document.getElementById(
+            "capacityUtilisation"
+        ).textContent =
+            number(
+                optimal.capacity_utilisation_pct,
+                1
+            );
+
+
+        /*
+         * Reasons
+         */
+
+        renderReasons(
+            optimal.reasons
+        );
+
+
+        /*
+         * Risk
+         */
+
+        renderRiskBreakdown(
+            optimal.risk_breakdown
+        );
+
+
+        /*
+         * Fleet
+         */
+
+        renderFleet(
+            optimal.fleet
+        );
+
+
+        /*
+         * Alternatives
+         */
+
+        renderAlternatives(
+            recommendation.alternatives
+        );
+
+
+        /*
+         * Infeasible
+         */
+
+        renderInfeasible(
+            recommendation.infeasible_summary
+        );
+
+    }
+
+
+    /*
+     * =========================================================
+     * HTML ESCAPE
+     * =========================================================
+     */
+
+    function escapeHtml(value) {
+
+        if (value === null ||
+            value === undefined) {
+
+            return "";
+
+        }
+
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+
+    }
+
+
+    /*
+     * =========================================================
+     * API ERROR PARSER
+     * =========================================================
+     */
+
+    function getApiError(data, fallback) {
+
+        if (
+            Array.isArray(
+                data?.detail
+            )
+        ) {
+
+            return data.detail
+                .map(item => item.msg)
+                .filter(Boolean)
+                .join(", ");
+
+        }
+
+        if (
+            typeof data?.detail ===
+            "string"
+        ) {
+
+            return data.detail;
+
+        }
+
+        return fallback;
+
+    }
+
+
+    /*
+     * =========================================================
+     * FORM SUBMIT
+     * =========================================================
+     */
+
+    form.addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            hideError();
+
+            emptyState.style.display =
+                "none";
+
+            forecastResults.style.display =
+                "none";
+
+            recommendationSection.style.display =
+                "none";
+
+            noRecommendation.style.display =
+                "none";
+
+            setLoading(true);
+
+
+            /*
+             * BUILD PAYLOAD
+             */
+
+            const payload = {
+
+                origin_port:
+                    originSelect.value.trim(),
+
+                destination_port:
+                    destinationSelect.value.trim(),
+
+                cargo_type:
+                    cargoSelect.value.trim(),
+
+                cargo_quantity:
+                    Number(
+                        quantityInput.value
+                    ),
+
+                shipping_window: {
+
+                    start:
+                        startInput.value,
+
+                    end:
+                        endInput.value
+
+                }
+
+            };
+
+
+            try {
+
+                /*
+                 * Run both APIs together.
+                 */
+
+                const [
+                    forecastResponse,
+                    recommendationResponse
+                ] =
+                    await Promise.all([
+
+                        fetch(
+                            `${API_BASE_URL}/api/forecast/`,
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify(
+                                        payload
+                                    )
+                            }
+                        ),
+
+                        fetch(
+                            `${API_BASE_URL}/api/recommendations/`,
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify(
+                                        payload
+                                    )
+                            }
+                        )
+
+                    ]);
+
+
+                /*
+                 * Parse responses.
+                 */
+
+                const forecastData =
+                    await forecastResponse.json();
+
+                const recommendationData =
+                    await recommendationResponse.json();
+
+
+                /*
+                 * Forecast error.
+                 */
+
+                if (!forecastResponse.ok) {
+
+                    throw new Error(
+                        getApiError(
+                            forecastData,
+                            "Unable to generate freight forecast."
+                        )
+                    );
+
+                }
+
+
+                /*
+                 * Recommendation error.
+                 */
+
+                if (!recommendationResponse.ok) {
+
+                    throw new Error(
+                        getApiError(
+                            recommendationData,
+                            "Unable to generate recommendation."
+                        )
+                    );
+
+                }
+
+
+                /*
+                 * Render everything.
+                 */
+
+                renderForecast(
+                    forecastData.result
+                );
+
+                renderRecommendation(
+                    recommendationData.result
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Forecast/Recommendation error:",
+                    error
+                );
+
+                showError(
+                    error.message ||
+                    "Unable to connect to the forecasting service."
+                );
+
+            } finally {
+
+                setLoading(false);
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+</html>

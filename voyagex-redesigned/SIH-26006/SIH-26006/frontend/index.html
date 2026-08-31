@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Freight Intelligence — Bulk Cargo</title>
+
+    <meta name="description"
+        content="AI-driven freight rate forecasting and vessel chartering intelligence for bulk cargo moving from Australia, the US, Mozambique, Russia and Indonesia into India's East Coast.">
+
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- =========================================================
+         VOYAGEX CSS
+         ========================================================= -->
+
+    <link rel="stylesheet" href="assets/css/00-tokens.css">
+    <link rel="stylesheet" href="assets/css/01-base.css">
+    <link rel="stylesheet" href="assets/css/02-background.css">
+    <link rel="stylesheet" href="assets/css/03-intro.css">
+    <link rel="stylesheet" href="assets/css/05-hero-trust.css">
+    <link rel="stylesheet" href="assets/css/08-cargo-cards.css">
+    <link rel="stylesheet" href="assets/css/09-ports-pricing.css">
+    <link rel="stylesheet" href="assets/css/11-footer.css">
+    <link rel="stylesheet" href="assets/css/13-toast.css">
+    <link rel="stylesheet" href="assets/css/15-reveal.css">
+    <link rel="stylesheet" href="assets/css/18-glass-overrides.css">
+    <link rel="stylesheet" href="assets/css/19-page-transition.css">
+
+    <!-- =========================================================
+         NAVIGATION STYLING
+         ========================================================= -->
+
+    <style>
+        .vx-topbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+        }
+
+        .vx-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vx-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 9px 15px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+
+            color: var(--steel, #d7e7e8);
+
+            font-family: "IBM Plex Sans", sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+
+            border: 1px solid transparent;
+
+            transition:
+                background .2s ease,
+                border-color .2s ease,
+                color .2s ease,
+                transform .2s ease;
+        }
+
+        .vx-nav-link:hover {
+            color: var(--signal, #3ce0d0);
+
+            background: rgba(60, 224, 208, 0.06);
+
+            border-color: rgba(60, 224, 208, 0.15);
+
+            transform: translateY(-1px);
+        }
+
+        .vx-forecast-link {
+            color: var(--signal, #3ce0d0);
+        }
+
+        .vx-signin-link {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .vx-signup-link {
+            background: var(--signal, #3ce0d0);
+
+            color: #041619 !important;
+
+            border-color: var(--signal, #3ce0d0);
+
+            font-weight: 600;
+        }
+
+        .vx-signup-link:hover {
+            background: #3ce0d0;
+            color: #041619 !important;
+            border-color: #3ce0d0;
+            opacity: .9;
+        }
+
+        @media (max-width: 700px) {
+
+            .vx-nav {
+                gap: 4px;
+            }
+
+            .vx-nav-link {
+                padding: 7px 9px;
+                font-size: 12px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- =========================================================
+         PAGE TRANSITION
+         ========================================================= -->
+
+    <div id="vxtEntryOverlay"
+        class="vxt-blue-surface"
+        aria-hidden="true">
+    </div>
+
+    <script>
+        (function () {
+            try {
+                if (sessionStorage.getItem("vxt_incoming")) {
+
+                    sessionStorage.removeItem("vxt_incoming");
+
+                    var overlay =
+                        document.getElementById("vxtEntryOverlay");
+
+                    if (overlay) {
+                        overlay.className += " vxt-show";
+                    }
+                }
+            } catch (e) { }
+        })();
+    </script>
+
+
+    <!-- =========================================================
+         SHARED SVG DEFINITIONS
+         ========================================================= -->
+
+    <svg width="0"
+        height="0"
+        style="position:absolute"
+        aria-hidden="true">
+
+        <defs>
+
+            <radialGradient
+                id="vxGlobeGradient"
+                cx="38%"
+                cy="32%"
+                r="75%">
+
+                <stop offset="0%"
+                    stop-color="#0F5C60" />
+
+                <stop offset="55%"
+                    stop-color="#0A3339" />
+
+                <stop offset="100%"
+                    stop-color="#041619" />
+
+            </radialGradient>
+
+
+            <!-- GLOBE -->
+
+            <symbol id="vx-globe-mark"
+                viewBox="0 0 100 100">
+
+                <circle
+                    class="vx-globe-halo"
+                    cx="50"
+                    cy="50"
+                    r="47">
+                </circle>
+
+                <ellipse
+                    class="vx-globe-orbit"
+                    cx="50"
+                    cy="50"
+                    rx="46"
+                    ry="18">
+                </ellipse>
+
+                <ellipse
+                    class="vx-globe-orbit rev"
+                    cx="50"
+                    cy="50"
+                    rx="18"
+                    ry="46">
+                </ellipse>
+
+
+                <g class="vx-globe-spin-group">
+
+                    <circle
+                        class="vx-globe-core"
+                        cx="50"
+                        cy="50"
+                        r="34">
+                    </circle>
+
+                    <circle
+                        class="vx-globe-outline"
+                        cx="50"
+                        cy="50"
+                        r="34">
+                    </circle>
+
+                    <ellipse
+                        class="vx-globe-lat"
+                        cx="50"
+                        cy="50"
+                        rx="34"
+                        ry="11">
+                    </ellipse>
+
+                    <ellipse
+                        class="vx-globe-lat"
+                        cx="50"
+                        cy="50"
+                        rx="34"
+                        ry="22">
+                    </ellipse>
+
+                    <ellipse
+                        class="vx-globe-lat"
+                        cx="50"
+                        cy="34"
+                        rx="20"
+                        ry="6">
+                    </ellipse>
+
+                    <path
+                        class="vx-globe-link"
+                        d="M30,40 Q50,20 70,36">
+                    </path>
+
+                    <path
+                        class="vx-globe-link"
+                        d="M30,40 Q42,62 62,64">
+                    </path>
+
+
+                    <g class="vx-pin vx-pin-1">
+
+                        <circle
+                            class="vx-pin-pulse"
+                            cx="30"
+                            cy="40"
+                            r="2.4">
+                        </circle>
+
+                        <circle
+                            class="vx-pin"
+                            cx="30"
+                            cy="40"
+                            r="2.2">
+                        </circle>
+
+                    </g>
+
+
+                    <g class="vx-pin vx-pin-2">
+
+                        <circle
+                            class="vx-pin-pulse"
+                            cx="70"
+                            cy="36"
+                            r="2.4">
+                        </circle>
+
+                        <circle
+                            class="vx-pin"
+                            cx="70"
+                            cy="36"
+                            r="2.2">
+                        </circle>
+
+                    </g>
+
+
+                    <g class="vx-pin vx-pin-3">
+
+                        <circle
+                            class="vx-pin-pulse"
+                            cx="62"
+                            cy="64"
+                            r="2.4">
+                        </circle>
+
+                        <circle
+                            class="vx-pin"
+                            cx="62"
+                            cy="64"
+                            r="2.2">
+                        </circle>
+
+                    </g>
+
+                </g>
+
+            </symbol>
+
+
+            <!-- SHIP -->
+
+            <symbol id="vx-ship-mark"
+                viewBox="0 0 120 64">
+
+                <path
+                    d="M6,46 L114,46 L102,58 L18,58 Z"
+                    fill="rgba(9,30,36,0.9)"
+                    stroke="var(--signal)"
+                    stroke-width="1.2">
+                </path>
+
+                <rect
+                    x="30"
+                    y="30"
+                    width="16"
+                    height="16"
+                    fill="rgba(9,30,36,0.9)"
+                    stroke="var(--signal)"
+                    stroke-width="1.1">
+                </rect>
+
+                <rect
+                    x="52"
+                    y="22"
+                    width="12"
+                    height="24"
+                    fill="rgba(9,30,36,0.9)"
+                    stroke="var(--signal)"
+                    stroke-width="1.1">
+                </rect>
+
+                <rect
+                    x="70"
+                    y="34"
+                    width="20"
+                    height="12"
+                    fill="rgba(9,30,36,0.9)"
+                    stroke="var(--signal)"
+                    stroke-width="1.1">
+                </rect>
+
+                <line
+                    x1="58"
+                    y1="22"
+                    x2="58"
+                    y2="8"
+                    stroke="var(--signal)"
+                    stroke-width="1.4">
+                </line>
+
+                <path
+                    d="M4,50 Q20,42 40,50 Q60,58 80,50 Q100,42 118,50"
+                    fill="none"
+                    stroke="var(--signal)"
+                    stroke-width="1.1"
+                    opacity=".6">
+                </path>
+
+            </symbol>
+
+        </defs>
+
+    </svg>
+
+
+    <!-- =========================================================
+         BACKGROUND
+         ========================================================= -->
+
+    <div class="site-bg"
+        aria-hidden="true">
+
+        <div class="site-bg-gradient"></div>
+        <div class="site-bg-photo"></div>
+        <div class="site-bg-glow"></div>
+        <div class="site-bg-shimmer"></div>
+        <div class="site-bg-vignette"></div>
+
+    </div>
+
+
+    <!-- =========================================================
+         SEA WAVES
+         ========================================================= -->
+
+    <div class="sea-waves"
+        aria-hidden="true">
+
+        <svg class="wave-1"
+            viewBox="0 0 4800 220"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg">
+
+            <path
+                d="M0.00,118.24 C40.00,124.34 80.00,126.45 120.00,128.37 C160.00,130.30 200.00,127.89 240.00,129.81 C280.00,131.74 320.00,139.51 360.00,139.91 C400.00,140.31 440.00,137.92 480.00,132.23 C520.00,126.54 560.00,111.86 600.00,105.76 C640.00,99.66 680.00,97.55 720.00,95.63 C760.00,93.70 800.00,96.11 840.00,94.19 C880.00,92.26 920.00,84.49 960.00,84.09 C1000.00,83.69 1040.00,86.08 1080.00,91.77 C1120.00,97.46 1160.00,112.14 1200.00,118.24 L1200,220 L0,220 Z">
+            </path>
+
+        </svg>
+
+
+        <svg class="wave-2"
+            viewBox="0 0 4800 220"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg">
+
+            <path
+                d="M0.00,168.47 C40.00,163.33 80.00,147.95 120.00,137.25 C160.00,126.55 200.00,106.90 240.00,104.26 C280.00,101.61 320.00,117.01 360.00,121.38 C400.00,125.74 440.00,122.25 480.00,130.45 C520.00,138.65 560.00,162.76 600.00,170.58 C640.00,178.39 680.00,180.90 720.00,177.35 C760.00,173.81 800.00,156.48 840.00,149.29 C880.00,142.10 920.00,142.35 960.00,134.22 C1000.00,126.09 1040.00,102.46 1080.00,100.51 C1120.00,98.56 1160.00,114.15 1200.00,122.54 L1200,220 L0,220 Z">
+            </path>
+
+        </svg>
+
+
+        <svg class="wave-3"
+            viewBox="0 0 4800 220"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg">
+
+            <path
+                d="M0.00,138.94 C40.00,132.21 80.00,118.41 120.00,122.78 C160.00,127.16 200.00,152.31 240.00,165.18 C280.00,178.04 320.00,200.30 360.00,199.96 C400.00,199.62 440.00,173.31 480.00,163.14 C520.00,152.97 560.00,145.66 600.00,138.94 L600,220 L0,220 Z">
+            </path>
+
+        </svg>
+
+    </div>
+
+
+    <!-- =========================================================
+         TOAST
+         ========================================================= -->
+
+    <div id="toast-region"></div>
+
+
+    <!-- =========================================================
+         TOP NAVIGATION
+         ========================================================= -->
+
+    <header class="fc-topbar">
+
+        <div class="wrap vx-topbar-inner">
+
+            <nav class="vx-nav">
+
+                <a href="./index.html"
+                    class="vx-nav-link">
+                    Home
+                </a>
+
+                <a href="./forecast.html"
+                    class="vx-nav-link vx-forecast-link">
+                    Forecast
+                </a>
+
+                <a href="./signin.html"
+                    class="vx-nav-link vx-signin-link">
+                    Sign In
+                </a>
+
+                <a href="./signup.html"
+                    class="vx-nav-link vx-signup-link">
+                    Sign Up
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================================================
+         MAIN
+         ========================================================= -->
+
+    <main>
+
+        <div id="page-home"
+            class="page-view">
+
+
+            <!-- =================================================
+                 HERO
+                 ================================================= -->
+
+            <section id="hero">
+
+                <div class="wrap hero-grid">
+
+                    <div class="hero-copy">
+
+                        <div class="eyebrow">
+                            Freight intelligence for bulk cargo
+                        </div>
+
+                        <h1>
+                            Forecast freight.<br>
+                            Charter with
+                            <em>confidence.</em>
+                        </h1>
+
+                        <p>
+                            VoyageX models freight rates and port
+                            congestion for bulk cargo moving from
+                            overseas load ports into India's East Coast —
+                            so your desk charters the right vessel,
+                            at the right price, at the right time.
+                        </p>
+
+
+                        <div class="hero-cta">
+
+                            <a href="forecast.html"
+                                class="btn btn-ghost">
+                                See live forecasts
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ROUTE CARD -->
+
+                    <div class="route-card reveal">
+
+                        <div class="route-card-head">
+
+                            <span class="rc-title">
+                                Newcastle → Paradip · Capesize
+                            </span>
+
+                            <div class="route-live">
+
+                                <span class="dot"></span>
+
+                                Live
+
+                            </div>
+
+                        </div>
+
+
+                        <svg class="route-svg"
+                            viewBox="0 0 500 220">
+
+                            <path
+                                class="route-bg-line"
+                                d="M46,150 C160,60 300,210 460,40">
+                            </path>
+
+                            <path
+                                class="route-line"
+                                d="M46,150 C160,60 300,210 460,40">
+                            </path>
+
+                            <circle
+                                class="route-node origin"
+                                cx="46"
+                                cy="150"
+                                r="6">
+                            </circle>
+
+                            <circle
+                                class="route-node dest"
+                                cx="460"
+                                cy="40"
+                                r="6">
+                            </circle>
+
+                            <text
+                                class="route-label strong"
+                                x="14"
+                                y="176">
+                                Newcastle
+                            </text>
+
+                            <text
+                                class="route-label"
+                                x="14"
+                                y="190">
+                                AU · Load port
+                            </text>
+
+                            <text
+                                class="route-label strong"
+                                x="416"
+                                y="26">
+                                Paradip
+                            </text>
+
+                            <text
+                                class="route-label"
+                                x="422"
+                                y="14">
+                                IN · Discharge
+                            </text>
+
+
+                            <g class="route-ship">
+
+                                <path
+                                    d="M-6,-3.5 L6,0 L-6,3.5 L-2.5,0 Z"
+                                    fill="var(--signal)">
+                                </path>
+
+                            </g>
+
+                        </svg>
+
+
+                        <div class="route-foot">
+
+                            <div class="rf-item">
+
+                                <span>
+                                    Distance
+                                </span>
+
+                                <b class="mono">
+                                    6,420 nm
+                                </b>
+
+                            </div>
+
+
+                            <div class="rf-item">
+
+                                <span>
+                                    Forecast, 30d
+                                </span>
+
+                                <b class="mono up">
+                                    $18.40/t ▲
+                                </b>
+
+                            </div>
+
+
+                            <div class="rf-item">
+
+                                <span>
+                                    Transit
+                                </span>
+
+                                <b class="mono">
+                                    ~15 days
+                                </b>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 CARGO
+                 ================================================= -->
+
+            <section id="cargo">
+
+                <div class="wrap">
+
+                    <div class="section-head reveal">
+
+                        <div class="eyebrow">
+                            Cargo we help you move
+                        </div>
+
+                        <h2>
+                            Built around the cargo,
+                            not a generic shipment.
+                        </h2>
+
+                        <p>
+                            Handling, stowage, and lashing differ
+                            by commodity — VoyageX's rate models
+                            and port data are split the same way.
+                        </p>
+
+                    </div>
+
+
+                    <div class="cargo-grid reveal">
+
+
+                        <!-- IRON ORE -->
+
+                        <div class="cargo-card"
+                            data-tilt
+                            tabindex="0"
+                            role="button">
+
+                            <div class="cargo-stage">
+
+                                <div class="mat-orb">
+
+                                    <div class="mat-orb-spin">
+
+                                        <img
+                                            src="assets/images/cargo/iron-ore-orb.png"
+                                            alt="Iron ore"
+                                            loading="lazy">
+
+                                    </div>
+
+                                    <div
+                                        class="mat-orb-shine"
+                                        aria-hidden="true">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <h4>
+                                Iron ore
+                            </h4>
+
+                            <p>
+                                High-density fines and lump ore,
+                                trimmed level and monitored for
+                                moisture to prevent cargo shift
+                                or liquefaction.
+                            </p>
+
+                            <span class="handling-tag">
+                                Trimmed, moisture-checked
+                            </span>
+
+                        </div>
+
+
+                        <!-- COAL -->
+
+                        <div class="cargo-card"
+                            data-tilt
+                            tabindex="0"
+                            role="button">
+
+                            <div class="cargo-stage">
+
+                                <div class="mat-orb">
+
+                                    <div class="mat-orb-spin">
+
+                                        <img
+                                            src="assets/images/cargo/coal-orb.png"
+                                            alt="Coal"
+                                            loading="lazy">
+
+                                    </div>
+
+                                    <div
+                                        class="mat-orb-shine"
+                                        aria-hidden="true">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <h4>
+                                Coal
+                            </h4>
+
+                            <p>
+                                Thermal &amp; coking coal,
+                                bulk-loaded and trimmed level
+                                to prevent shift, with moisture
+                                content checked pre-stow.
+                            </p>
+
+                            <span class="handling-tag">
+                                Trimmed, moisture-checked
+                            </span>
+
+                        </div>
+
+
+                        <!-- BAUXITE -->
+
+                        <div class="cargo-card"
+                            data-tilt
+                            tabindex="0"
+                            role="button">
+
+                            <div class="cargo-stage">
+
+                                <div class="mat-orb">
+
+                                    <div class="mat-orb-spin">
+
+                                        <img
+                                            src="assets/images/cargo/bauxite-orb.png"
+                                            alt="Bauxite"
+                                            loading="lazy">
+
+                                    </div>
+
+                                    <div
+                                        class="mat-orb-shine"
+                                        aria-hidden="true">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <h4>
+                                Bauxite
+                            </h4>
+
+                            <p>
+                                Aluminium ore moved in bulk,
+                                trimmed level and monitored
+                                for moisture the same as
+                                other high-density ores.
+                            </p>
+
+                            <span class="handling-tag">
+                                Moisture-monitored
+                            </span>
+
+                        </div>
+
+
+                        <!-- GRAINS -->
+
+                        <div class="cargo-card"
+                            data-tilt
+                            tabindex="0"
+                            role="button">
+
+                            <div class="cargo-stage">
+
+                                <div class="mat-orb">
+
+                                    <div class="mat-orb-spin">
+
+                                        <img
+                                            src="assets/images/cargo/grains-orb.png"
+                                            alt="Grains"
+                                            loading="lazy">
+
+                                    </div>
+
+                                    <div
+                                        class="mat-orb-shine"
+                                        aria-hidden="true">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <h4>
+                                Grains
+                            </h4>
+
+                            <p>
+                                Wheat and soybean, fumigated
+                                and loaded to IMO grain-stability
+                                rules.
+                            </p>
+
+                            <span class="handling-tag">
+                                IMO grain rules
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 PORTS
+                 ================================================= -->
+
+            <section id="ports">
+
+                <div class="wrap">
+
+                    <div class="section-head reveal">
+
+                        <div class="eyebrow">
+                            East Coast India
+                        </div>
+
+                        <h2>
+                            Seven ports. One desk view.
+                        </h2>
+
+                        <p>
+                            Click a port for current berth wait,
+                            draft, and the cargo it typically handles.
+                            Map is stylised for clarity, not to
+                            navigational scale.
+                        </p>
+
+                    </div>
+
+
+                    <div class="ports-layout reveal">
+
+
+                        <div class="ports-map-card">
+
+                            <div id="leafletMap"></div>
+
+                            <p
+                                style="font-size:11.5px;color:var(--steel-dim);margin-top:10px;">
+
+                                Live map via OpenStreetMap.
+                                Click a port marker for real
+                                current weather at that port.
+
+                            </p>
+
+                        </div>
+
+
+                        <div
+                            class="port-detail"
+                            id="portDetail">
+
+                            <div class="pd-name">
+                                Paradip
+                            </div>
+
+                            <div class="pd-state mono">
+                                Odisha · Major port
+                            </div>
+
+
+                            <div class="pd-stats">
+
+                                <div class="pd-stat">
+
+                                    <span>
+                                        Berth wait
+                                    </span>
+
+                                    <b>
+                                        3.2 days
+                                    </b>
+
+                                </div>
+
+
+                                <div class="pd-stat">
+
+                                    <span>
+                                        Max draft
+                                    </span>
+
+                                    <b>
+                                        18.1 m
+                                    </b>
+
+                                </div>
+
+
+                                <div class="pd-stat">
+
+                                    <span>
+                                        Anchorage
+                                    </span>
+
+                                    <b>
+                                        Outer roads
+                                    </b>
+
+                                </div>
+
+
+                                <div class="pd-stat">
+
+                                    <span>
+                                        Rail evacuation
+                                    </span>
+
+                                    <b>
+                                        Yes
+                                    </b>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="pd-cargo">
+
+                                <span>
+                                    Iron ore
+                                </span>
+
+                                <span>
+                                    Coking coal
+                                </span>
+
+                                <span>
+                                    Limestone
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================================================
+         SCRIPTS
+         ========================================================= -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="assets/js/01-utils-toast.js"></script>
+
+    <script src="assets/js/26-page-transition.js"></script>
+
+
+    <!-- Toast from authentication -->
+
+    <script>
+        (function () {
+
+            try {
+
+                var msg =
+                    sessionStorage.getItem("voyagex_toast");
+
+                if (msg) {
+
+                    sessionStorage.removeItem(
+                        "voyagex_toast"
+                    );
+
+                    setTimeout(function () {
+
+                        if (typeof toast === "function") {
+                            toast(msg);
+                        }
+
+                    }, 700);
+
+                }
+
+            } catch (e) { }
+
+        })();
+    </script>
+
+
+    <script src="assets/js/04-theme.js"></script>
+
+    <script src="assets/js/08-cargo-tilt.js"></script>
+
+    <script src="assets/js/09-ports-stats.js"></script>
+
+    <script src="assets/js/12-newsletter.js"></script>
+
+    <script src="assets/js/13-reveal-scroll.js"></script>
+
+    <script src="assets/js/16-router.js"></script>
+
+    <script src="assets/js/23-port-map-weather.js"></script>
+
+
+    <!-- =========================================================
+         PAGE TRANSITION NAVIGATION
+         ========================================================= -->
+
+    <script>
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                var forecastLinks =
+                    document.querySelectorAll(
+                        'a[href="forecast.html"]'
+                    );
+
+                forecastLinks.forEach(function (link) {
+
+                    link.addEventListener(
+                        "click",
+                        function () {
+
+                            try {
+
+                                sessionStorage.setItem(
+                                    "vxt_incoming",
+                                    "1"
+                                );
+
+                            } catch (e) { }
+
+                        }
+                    );
+
+                });
+
+            }
+        );
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,78 @@
+{
+  "data_window": {
+    "start": "2024-08-26",
+    "end": "2026-08-24"
+  },
+  "split_sizes": {
+    "train": 4116,
+    "val": 882,
+    "test": 882
+  },
+  "baseline": {
+    "description": "predict last 4-week rolling average rate",
+    "test_metrics": {
+      "MAE": 1.1548,
+      "RMSE": 1.5086,
+      "MAPE_pct": 5.97
+    }
+  },
+  "candidate_validation_metrics": {
+    "Ridge": {
+      "MAE": 1.08,
+      "RMSE": 1.4112,
+      "MAPE_pct": 5.04
+    },
+    "RandomForest": {
+      "MAE": 1.0827,
+      "RMSE": 1.4157,
+      "MAPE_pct": 5.06
+    },
+    "GradientBoosting": {
+      "MAE": 1.1006,
+      "RMSE": 1.4432,
+      "MAPE_pct": 5.12
+    }
+  },
+  "selected_model": "Ridge",
+  "selected_model_best_params": {
+    "model__alpha": 2.06913808111479
+  },
+  "final_test_metrics": {
+    "MAE": 1.057,
+    "RMSE": 1.3894,
+    "MAPE_pct": 5.44
+  },
+  "forecast_residual_std_usd_per_ton": 1.3865,
+  "feature_columns": {
+    "numeric": [
+      "distance_nm",
+      "transit_days",
+      "month_sin",
+      "month_cos",
+      "bunker_price",
+      "commodity_price",
+      "baltic_index",
+      "supply_indicator",
+      "demand_indicator",
+      "cargo_stowage_factor",
+      "lag_short_avg_rate",
+      "lag_long_avg_rate",
+      "seasonal_avg_rate"
+    ],
+    "categorical": [
+      "origin_port",
+      "destination_port",
+      "cargo_type"
+    ]
+  },
+  "target_column": "freight_rate_usd_ton",
+  "notes": [
+    "vessel_type is NOT used as a forecasting feature by design.",
+    "freight_history was aggregated to (origin_port, destination_port, date) before modeling.",
+    "All lag/seasonal features are leakage-safe: computed only from information strictly prior to each row's date.",
+    "Split is chronological (70/15/15), not random, to avoid time-series leakage.",
+    "TimeSeriesSplit(5) was used for hyperparameter CV on the training partition only."
+  ],
+  "trained_at": "2026-08-27T17:20:22.064650+00:00",
+  "training_duration_sec": 22.1
+}
